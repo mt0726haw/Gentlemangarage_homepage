@@ -6,8 +6,9 @@
    Dramaturgy (follows the hero)
    - Darkness:   slow, warm chords (pure tones, no noise anywhere in the mix)
    - Headlamps:  the playing chord slowly blooms open over ~4 s with an airy
-                 shimmer and an unhurried bell line; then, on the next downbeat,
-                 a pizzicato bass fades in and a soft electric piano joins two bars later
+                 unhurried bell line; then, on the next downbeat, a walking bass
+                 fades in; piano comping, a tonal ride and vibraphone phrases join
+                 two bars later (swung ii–V–I–VI cycle in D, 84 bpm)
    - Scrolling back above the headlamps fades the groove out again
    - Vineyard:   chords open up and brighten, the groove becomes lighter
    ===================================================================== */
@@ -23,25 +24,30 @@
   const smallSpeaker = window.matchMedia('(pointer: coarse)').matches;
   const LIFT = smallSpeaker ? 2 : 1;
 
-  const TEMPO = 80;                    // bpm, 4/4
-  const BEAT = 60 / TEMPO;             // 0.75 s
-  const BARS_PER_CHORD = 3;            // one chord every 9 s
+  const TEMPO = 84;                    // bpm, 4/4, swung
+  const BEAT = 60 / TEMPO;
+  const SWING = BEAT * 0.66;           // triplet-feel eighths
+  const BARS_PER_CHORD = 2;
+  const VOLUME = 0.55;                 // overall level (about -5 dB below before)
   const LIT_ON = 0.31, LIT_OFF = 0.27; // hero progress thresholds (hysteresis)
 
-  // Original progression in D: Dmaj9 – Gmaj7 – Em9 – A7sus (voicings in Hz)
+  // Original jazz cycle in D (ii – V – I – VI): Em9 – A13 – Dmaj9 – B7(b9)
+  // notes = rootless voicings for pads and piano; walk = 8 quarter notes of walking bass (2 bars)
   const CHORDS = [
-    { root: 73.42, notes: [146.83, 185.0, 220.0, 277.18, 329.63] },
-    { root: 98.0, notes: [196.0, 246.94, 293.66, 369.99, 440.0] },
-    { root: 82.41, notes: [164.81, 196.0, 246.94, 293.66, 369.99] },
-    { root: 110.0, notes: [196.0, 246.94, 293.66, 329.63, 440.0] }
+    { notes: [196.0, 246.94, 293.66, 369.99], walk: [82.41, 98.0, 123.47, 110.0, 98.0, 92.5, 82.41, 103.83],
+      scale: [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66] },
+    { notes: [196.0, 277.18, 369.99, 493.88], walk: [110.0, 138.59, 164.81, 196.0, 185.0, 164.81, 138.59, 77.78],
+      scale: [554.37, 659.25, 739.99, 880.0, 987.77, 1108.73] },
+    { notes: [185.0, 220.0, 277.18, 329.63], walk: [73.42, 92.5, 110.0, 138.59, 123.47, 110.0, 92.5, 65.41],
+      scale: [587.33, 659.25, 739.99, 880.0, 987.77, 1108.73, 1174.66] },
+    { notes: [220.0, 311.13, 369.99, 523.25], walk: [61.74, 77.78, 92.5, 110.0, 98.0, 92.5, 77.78, 87.31],
+      scale: [622.25, 739.99, 880.0, 987.77, 1046.5, 1174.66] }
   ];
-  // Bass per bar: [beat, ratio of chord root] — root, fifth, approach note
-  const BASS_BAR = [[0, 1], [2, 1.5], [3, 1.335]];
 
   let unlockEl = null;
   let ctx = null, master = null, verb = null, on = false, built = false, raf = 0;
   let padBus = null, padLP = null, grooveBus = null, bassBus = null, drumBus = null;
-  let lit = false, nextBeatTime = 0, beatIndex = 0, lastIgnite = -10;
+  let lit = false, nextBeatTime = 0, beatIndex = 0, lastIgnite = -10, phraseUntil = 0;
   let lastY = window.scrollY, lastT = performance.now(), velocity = 0;
 
   /* ---------- iOS: play through the silent switch ---------- */
@@ -111,7 +117,7 @@
 
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.ratio.value = 2; comp.knee.value = 18;
-    const makeup = ctx.createGain(); makeup.gain.value = smallSpeaker ? 1.7 : 1.2;
+    const makeup = ctx.createGain(); makeup.gain.value = (smallSpeaker ? 1.5 : 1.0) * VOLUME;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20;
     limiter.attack.value = 0.002; limiter.release.value = 0.15;
@@ -131,7 +137,7 @@
     verb.connect(verbGain).connect(master);
 
     // Chords
-    padBus = ctx.createGain(); padBus.gain.value = 0.15;
+    padBus = ctx.createGain(); padBus.gain.value = 0.13;
     padLP = ctx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1600; padLP.Q.value = 0.4;
     const trem = ctx.createGain();
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
@@ -176,15 +182,15 @@
 
   const pluck = (t, f, vel) => {
     // Upright-bass pizzicato: triangle + 2nd partial, filter closing quickly
-    const g = ctx.createGain(); env(g, t, 0.015, 0.42 * vel, 0.02, 0.8);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
-    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(260 * LIFT, t + 0.35);
+    const g = ctx.createGain(); env(g, t, 0.012, 0.38 * vel, 0.08, 0.55);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.5;
+    lp.frequency.setValueAtTime(1100, t); lp.frequency.exponentialRampToValueAtTime(320 * LIFT, t + 0.25);
     lp.connect(g).connect(bassBus);
     const f0 = f * LIFT;
     [[f0, 'triangle', 1], [f0 * 2, 'sine', 0.35]].forEach(([fr, type, amp]) => {
       const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr;
       const a = ctx.createGain(); a.gain.value = amp;
-      o.connect(a).connect(lp); o.start(t); o.stop(t + 0.8);
+      o.connect(a).connect(lp); o.start(t); o.stop(t + 0.75);
     });
   };
 
@@ -201,6 +207,47 @@
     car.start(t); mod.start(t); car.stop(t + 2); mod.stop(t + 2);
   };
 
+  // Vibraphone: sine with its 4th partial and a gentle motor tremolo
+  const vibes = (t, f, vel) => {
+    const out = ctx.createGain(); env(out, t, 0.004, 0.05 * vel, 0, 1.6);
+    const trem = ctx.createGain(); trem.gain.value = 0.85;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
+    const depth = ctx.createGain(); depth.gain.value = 0.15;
+    lfo.connect(depth).connect(trem.gain);
+    out.connect(trem).connect(drumBus);
+    [[1, 1], [4, 0.12]].forEach(([r, amp]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
+      const a = ctx.createGain(); a.gain.value = amp;
+      o.connect(a).connect(out); o.start(t); o.stop(t + 1.8);
+    });
+    lfo.start(t); lfo.stop(t + 1.8);
+  };
+
+  // Ride cymbal made of tones (inharmonic sines, very short) — no noise
+  const ride = (t, vel) => {
+    const out = ctx.createGain(); env(out, t, 0.002, 0.012 * vel, 0, 0.22);
+    out.connect(drumBus);
+    [[3150, 1], [4410, 0.6], [5820, 0.35]].forEach(([f, amp]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const a = ctx.createGain(); a.gain.value = amp;
+      o.connect(a).connect(out); o.start(t); o.stop(t + 0.3);
+    });
+  };
+
+  // A short improvised vibraphone phrase: a random walk through the chord's scale, swung eighths
+  const phrase = (t, chord) => {
+    const sc = chord.scale;
+    let i = Math.floor(Math.random() * sc.length);
+    const n = 3 + Math.floor(Math.random() * 4);
+    let time = t;
+    for (let k = 0; k < n; k++) {
+      vibes(time, sc[i] * (smallSpeaker ? 1 : 0.5) * 2, k === 0 ? 0.9 : 0.6 + Math.random() * 0.3);
+      i = Math.max(0, Math.min(sc.length - 1, i + (Math.random() < 0.55 ? -1 : 1) * (Math.random() < 0.25 ? 2 : 1)));
+      time += k % 2 === 0 ? SWING : BEAT - SWING;
+    }
+    return time;
+  };
+
   // The headlamps: a slow bloom on the chord that is playing, with a soft bell line.
   // No hard attack anywhere — everything swells in over several seconds.
   const currentChord = () => CHORDS[Math.floor(Math.floor(beatIndex / 4) / BARS_PER_CHORD) % CHORDS.length];
@@ -213,8 +260,8 @@
     bloomLP.frequency.exponentialRampToValueAtTime(1400, t + 12);
     const bg = ctx.createGain();
     bg.gain.setValueAtTime(0.0001, t);
-    bg.gain.linearRampToValueAtTime(0.13, t + 4);
-    bg.gain.setValueAtTime(0.13, t + 6);
+    bg.gain.linearRampToValueAtTime(0.09, t + 4);
+    bg.gain.setValueAtTime(0.09, t + 6);
     bg.gain.exponentialRampToValueAtTime(0.0001, t + 14);
     bloomLP.connect(bg); bg.connect(master); bg.connect(verb);
     chord.notes.forEach((f) => {
@@ -267,20 +314,30 @@
   const schedule = () => {
     const ahead = ctx.currentTime + 0.25;
     while (nextBeatTime < ahead) {
+      const t = nextBeatTime;
       const beatInBar = beatIndex % 4;
       const bar = Math.floor(beatIndex / 4);
       const chord = CHORDS[Math.floor(bar / BARS_PER_CHORD) % CHORDS.length];
-      if (beatInBar === 0 && bar % BARS_PER_CHORD === 0) playChord(nextBeatTime, chord, BARS_PER_CHORD * 4 * BEAT);
+      const barInChord = bar % BARS_PER_CHORD;
+      if (beatInBar === 0 && barInChord === 0) playChord(t, chord, BARS_PER_CHORD * 4 * BEAT);
 
-      // Groove notes are always scheduled; the groove bus decides whether they are heard.
-      BASS_BAR.forEach(([b, ratio]) => {
-        if (b === beatInBar) pluck(nextBeatTime, chord.root * ratio, b === 0 ? 1 : 0.8);
-      });
-      // Electric piano comping: chord tones on beat 2 and on the swung "and" of 3
-      const swing = BEAT * 0.62;
-      const voicing = chord.notes.slice(1, 4).map((f) => f * LIFT);
-      if (beatInBar === 1) voicing.forEach((f, i) => keys(nextBeatTime + i * 0.012, f, 0.9));
-      if (beatInBar === 2 && bar % 2 === 1) voicing.slice(1).forEach((f, i) => keys(nextBeatTime + swing + i * 0.012, f, 0.6));
+      // Groove notes are always scheduled; the buses decide whether they are heard.
+      // Walking bass: one note per beat, slightly swung accent on 2 and 4
+      pluck(t, chord.walk[barInChord * 4 + beatInBar], beatInBar % 2 ? 0.75 : 0.95);
+
+      // Piano comping, Charleston rhythm: on 1 and on the swung "and" of 2
+      const voicing = chord.notes.map((f) => f * LIFT);
+      if (beatInBar === 0 && Math.random() < 0.8) voicing.forEach((f, i) => keys(t + i * 0.014, f, 0.7));
+      if (beatInBar === 1 && Math.random() < 0.7) voicing.slice(1).forEach((f, i) => keys(t + SWING + i * 0.014, f, 0.55));
+
+      // Ride: ding, ding-a, ding, ding-a
+      ride(t, beatInBar % 2 ? 1 : 0.8);
+      if (beatInBar % 2 === 1) ride(t + SWING, 0.55);
+
+      // Vibraphone answers now and then
+      if (lit && beatInBar === 0 && t >= phraseUntil && Math.random() < 0.45) {
+        phraseUntil = phrase(t + (Math.random() < 0.5 ? BEAT : BEAT * 2), chord) + BEAT * 2;
+      }
 
       nextBeatTime += BEAT;
       beatIndex++;
@@ -331,7 +388,7 @@
     const vineyard = sectionVisible('.experiences');
     grooveBus.gain.setTargetAtTime(1 - vineyard * 0.45, t, 2);
     padLP.frequency.setTargetAtTime((smallSpeaker ? 1700 : 1100) + vineyard * 1500 + Math.min(400, velocity * 200), t, 1.5);
-    padBus.gain.setTargetAtTime(0.15 + vineyard * 0.05, t, 2);
+    padBus.gain.setTargetAtTime((lit ? 0.08 : 0.13) + vineyard * 0.03, t, 3);
   };
 
   /* ---------- on / off ---------- */
@@ -349,7 +406,7 @@
       // iOS: must happen synchronously inside the tap, before any await
       unlockPlayback();
       const resumed = ctx.state !== 'running' ? ctx.resume() : Promise.resolve();
-      ramp(master.gain, 1, 1.6);
+      ramp(master.gain, 1, 2.5);
       if (!raf) tick();
       try { await resumed; } catch (e) { /* handled below */ }
       if (ctx.state !== 'running') {

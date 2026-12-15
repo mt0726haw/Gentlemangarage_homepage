@@ -80,11 +80,13 @@ Missing source images are **not** faked. The interior (`details/05-interior.webp
 no licences, and no noise sources at all (pure tones only, dark reverb). It is **off by
 default** and starts only when the visitor taps *Sound* (nav or hero).
 
-- **Darkness:** slow, warm chords (Dmaj9 – Gmaj7 – Em9 – A7sus) from pure sine tones
-- **Headlamps (≈31 % of the hero):** the playing chord blooms open over about 4 s with an
-  unhurried bell line; on the next downbeat a pizzicato bass fades in, and a soft electric
-  piano joins two bars later (80 bpm). Scrolling back fades it out gently.
+- **Darkness:** soft jazz chords (rootless voicings) from pure sine tones
+- **Headlamps (≈31 % of the hero):** the playing chord blooms open with an unhurried bell
+  line; then a walking bass fades in, followed by piano comping (Charleston rhythm), a ride
+  cymbal built from tones (no noise) and short improvised vibraphone phrases. It follows an
+  original swung ii–V–I–VI cycle in D at 84 bpm. Scrolling back fades the groove out.
 - **Vineyard:** chords open up and brighten, the groove gets lighter
+- **Level:** overall volume is set by `VOLUME` at the top of `js/sound.js`
 
 On phones the mix is lifted an octave and the bass is filtered, because small speakers
 can't play it. On iOS the page requests a playback audio session, so sound also plays with
