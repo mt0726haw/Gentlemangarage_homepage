@@ -77,13 +77,13 @@ Missing source images are **not** faked. The interior (`details/05-interior.webp
 ## Sound
 
 `js/sound.js` generates an original score live with the Web Audio API — no audio files,
-no licences. It is **off by default** and starts only when the visitor taps *Sound*
-(nav or hero).
+no licences, and no noise sources at all (pure tones only, dark reverb). It is **off by
+default** and starts only when the visitor taps *Sound* (nav or hero).
 
-- **Darkness:** room tone, faint record crackle, slow warm chords (Dmaj9 – Gmaj7 – Em9 – A7sus)
-- **Headlamps (≈31 % of the hero):** the playing chord slowly blooms open over about 4 s with
-  an airy swell and an unhurried bell line. On the next downbeat a pizzicato bass fades in, and
-  brushes and ride join two bars later (80 bpm). Scrolling back fades the groove out gently.
+- **Darkness:** slow, warm chords (Dmaj9 – Gmaj7 – Em9 – A7sus) from pure sine tones
+- **Headlamps (≈31 % of the hero):** the playing chord blooms open over about 4 s with an
+  unhurried bell line; on the next downbeat a pizzicato bass fades in, and a soft electric
+  piano joins two bars later (80 bpm). Scrolling back fades it out gently.
 - **Vineyard:** chords open up and brighten, the groove gets lighter
 
 On phones the mix is lifted an octave and the bass is filtered, because small speakers
