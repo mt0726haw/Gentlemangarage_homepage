@@ -79,6 +79,9 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Toggle ambient sound" data-label-on="Sound on" data-label-off="Sound off">
+      <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-toggle__label" data-sound-label>Sound off</span>
+    </button>
     <a class="btn btn--line site-nav__cta" href="#contact" data-interest="Classic Car Experience"><span>Book an Experience</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
       <span class="nav-toggle__label">Menu</span><span class="nav-toggle__lines" aria-hidden="true"></span>
@@ -105,19 +108,19 @@
     <section class="hero" id="top" aria-label="Introduction">
       <div class="hero__stage">
         <div class="hero__camera">
-          <div class="hero__plate" role="img" aria-label="A black Citroën Traction Avant 11 CV emerging from the darkness of a historic garage, its headlamps lit.">
+          <div class="hero__plate" role="img" aria-label="A black Citroën Traction Avant 11 CV emerging from the darkness of a historic garage. The camera then moves through the windscreen into its leather and walnut interior.">
             <picture class="hero__frame hero__frame--1">
               <source media="(orientation: portrait)" srcset="assets/images/hero/01-dark-silhouette-portrait.webp" width="900" height="1350">
-              <img src="assets/images/hero/01-dark-silhouette.webp" srcset="assets/images/hero/01-dark-silhouette-1280.webp 1280w, assets/images/hero/01-dark-silhouette.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" fetchpriority="high" decoding="async">
+              <img src="assets/images/hero/01-dark-silhouette.webp" srcset="assets/images/hero/01-dark-silhouette-1280.webp 1280w, assets/images/hero/01-dark-silhouette.webp 1920w" sizes="100vw" width="1920" height="1081" alt="" fetchpriority="high" decoding="async">
             </picture>
             <div class="hero__sheen" aria-hidden="true"></div>
             <picture class="hero__frame hero__frame--2">
               <source media="(orientation: portrait)" srcset="assets/images/hero/02-headlights-portrait.webp" width="900" height="1350">
-              <img src="assets/images/hero/02-headlights.webp" srcset="assets/images/hero/02-headlights-1280.webp 1280w, assets/images/hero/02-headlights.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" decoding="async">
+              <img src="assets/images/hero/02-headlights.webp" srcset="assets/images/hero/02-headlights-1280.webp 1280w, assets/images/hero/02-headlights.webp 1920w" sizes="100vw" width="1920" height="1081" alt="" decoding="async">
             </picture>
             <picture class="hero__frame hero__frame--3">
               <source media="(orientation: portrait)" srcset="assets/images/hero/03-garage-reveal-portrait.webp" width="900" height="1350">
-              <img src="assets/images/hero/03-garage-reveal.webp" srcset="assets/images/hero/03-garage-reveal-1280.webp 1280w, assets/images/hero/03-garage-reveal.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" decoding="async">
+              <img src="assets/images/hero/03-garage-reveal.webp" srcset="assets/images/hero/03-garage-reveal-1280.webp 1280w, assets/images/hero/03-garage-reveal.webp 1920w" sizes="100vw" width="1920" height="1081" alt="" decoding="async">
             </picture>
             <span class="hero__lamp hero__lamp--l" aria-hidden="true"></span>
             <span class="hero__lamp hero__lamp--r" aria-hidden="true"></span>
@@ -125,9 +128,9 @@
         </div>
         <div class="hero__beams" aria-hidden="true"><span></span><span></span><span></span></div>
         <canvas class="hero__dust" aria-hidden="true"></canvas>
-        <picture class="hero__detail" aria-hidden="true">
-          <source media="(orientation: portrait)" srcset="assets/images/details/04-chrome.webp">
-          <img src="assets/images/details/04-chrome-wide.webp" width="1600" height="1275" alt="" loading="lazy" decoding="async">
+        <picture class="hero__inside" aria-hidden="true">
+          <source media="(orientation: portrait)" srcset="assets/images/details/05-interior-portrait.webp">
+          <img src="assets/images/details/05-interior-1280.webp" srcset="assets/images/details/05-interior-1280.webp 1280w, assets/images/details/05-interior.webp 1920w" sizes="100vw" width="1920" height="1081" alt="" decoding="async">
         </picture>
         <div class="hero__vignette" aria-hidden="true"></div>
         <div class="hero__shade" aria-hidden="true"></div>
@@ -136,6 +139,9 @@
         <div class="hero__intro">
           <svg class="hero__intro-mark" aria-hidden="true"><use href="#monogram"/></svg>
           <p class="hero__intro-line">Every legend begins in darkness.</p>
+          <button class="hero__sound" type="button" data-sound-toggle aria-pressed="false" data-label-on="Sound on — tap to mute" data-label-off="Best experienced with sound">
+            <span class="sound-toggle__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Best experienced with sound</span>
+          </button>
           <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue__label">Scroll</span><span class="scroll-cue__line"></span></div>
         </div>
 
@@ -152,12 +158,29 @@
 
         <div class="hero__caption" aria-hidden="true">
           <span class="hero__caption-k">Nº 01</span>
-          <span class="hero__caption-v">Citroën Traction Avant 11 CV</span>
+          <span class="hero__caption-v">Step inside</span>
         </div>
 
         <ol class="hero__chapters" aria-hidden="true">
-          <li>Darkness</li><li>Silhouette</li><li>Light</li><li>Reveal</li><li>Detail</li>
+          <li>Darkness</li><li>Silhouette</li><li>Light</li><li>Reveal</li><li>Inside</li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ============ STATEMENT: INSIDE THE CAR ============ -->
+    <section class="statement" aria-labelledby="statement-title">
+      <div class="statement__sticky">
+        <picture class="statement__media" aria-hidden="true">
+          <source media="(orientation: portrait)" srcset="assets/images/details/05-interior-portrait.webp">
+          <img src="assets/images/details/05-interior-1280.webp" srcset="assets/images/details/05-interior-1280.webp 1280w, assets/images/details/05-interior.webp 1920w" sizes="100vw" width="1920" height="1081" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="statement__shade" aria-hidden="true"></div>
+        <p class="statement__band statement__band--a" aria-hidden="true">Leather <i>·</i> Walnut <i>·</i> Chrome <i>·</i> Leather <i>·</i> Walnut <i>·</i> Chrome</p>
+        <p class="statement__band statement__band--b" aria-hidden="true">Patience <i>·</i> Craft <i>·</i> Heritage <i>·</i> Patience <i>·</i> Craft <i>·</i> Heritage</p>
+        <div class="statement__text">
+          <h2 class="statement__title" id="statement-title"><span class="st-l"><span>Every journey begins</span></span> <span class="st-l"><em>from the inside.</em></span></h2>
+          <p class="statement__copy">A walnut wheel, hand-finished leather, gauges that still glow at dusk — every detail kept as it was meant to be.</p>
+        </div>
       </div>
     </section>
 
@@ -219,30 +242,35 @@
         </header>
 
         <div class="gallery" data-gallery>
-          <div class="gallery__stage" aria-roledescription="carousel" aria-label="Citroën Traction Avant 11 CV gallery">
-            <figure class="gallery__slide is-active" aria-roledescription="slide" aria-label="1 of 5">
-              <img src="assets/images/hero/03-garage-reveal-1280.webp" srcset="assets/images/hero/03-garage-reveal-1280.webp 1280w, assets/images/hero/03-garage-reveal.webp 1920w" sizes="(min-width: 960px) 62vw, 100vw" width="1280" height="800" alt="The black Traction Avant 11 CV in the historic garage, headlamps on." loading="lazy" decoding="async">
+          <div class="gallery__stage" tabindex="0" aria-roledescription="carousel" aria-label="Citroën Traction Avant 11 CV gallery">
+            <figure class="gallery__slide is-active" aria-roledescription="slide" aria-label="1 of 6">
+              <img src="assets/images/details/garage-front.webp" sizes="(min-width: 960px) 62vw, 100vw" width="1280" height="800" alt="The black Traction Avant 11 CV in the historic garage, headlamps on." loading="lazy" decoding="async">
               <figcaption>In the garage</figcaption>
             </figure>
-            <figure class="gallery__slide" aria-roledescription="slide" aria-label="2 of 5">
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="2 of 6">
               <img src="assets/images/details/04-chrome-wide.webp" width="1600" height="1275" alt="Detail of the chromed radiator grille and headlamp." loading="lazy" decoding="async">
               <figcaption>Grille &amp; headlamp</figcaption>
             </figure>
-            <figure class="gallery__slide" aria-roledescription="slide" aria-label="3 of 5">
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="3 of 6">
+              <img src="assets/images/details/05-interior-1280.webp" srcset="assets/images/details/05-interior-1280.webp 1280w, assets/images/details/05-interior.webp 1920w" sizes="(min-width: 960px) 62vw, 100vw" width="1280" height="720" alt="Interior with walnut steering wheel, chrome gauges and brown leather bench seats." loading="lazy" decoding="async">
+              <figcaption>Walnut &amp; leather</figcaption>
+            </figure>
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="4 of 6">
               <img src="assets/images/details/grille.webp" width="540" height="400" alt="Front view of the radiator grille with its double chevron." loading="lazy" decoding="async">
               <figcaption>The double chevron</figcaption>
             </figure>
-            <figure class="gallery__slide" aria-roledescription="slide" aria-label="4 of 5">
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="5 of 6">
               <img src="assets/images/details/profile.webp" width="1024" height="580" alt="Three-quarter view showing the low, long stance of the car." loading="lazy" decoding="async">
               <figcaption>Low and long</figcaption>
             </figure>
-            <figure class="gallery__slide" aria-roledescription="slide" aria-label="5 of 5">
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="6 of 6">
               <img src="assets/images/experience/07-vineyard-640.webp" srcset="assets/images/experience/07-vineyard-640.webp 640w, assets/images/experience/07-vineyard.webp 1024w" sizes="(min-width: 960px) 62vw, 100vw" width="640" height="960" alt="The Traction Avant on a gravel road through vineyards at sunset." loading="lazy" decoding="async" style="object-position: 50% 78%">
               <figcaption>On the road</figcaption>
             </figure>
 
+            <span class="gallery__bar" aria-hidden="true"><span></span></span>
             <div class="gallery__controls">
-              <span class="gallery__count"><span data-gallery-current>01</span> / 05</span>
+              <span class="gallery__count"><span data-gallery-current>01</span> / 06</span>
               <button class="gallery__btn" type="button" data-gallery-prev aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
               <button class="gallery__btn" type="button" data-gallery-next aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
@@ -251,6 +279,7 @@
           <div class="gallery__thumbs" role="group" aria-label="Choose image">
             <button type="button" class="is-active" aria-pressed="true" aria-label="In the garage"><img src="assets/images/hero/03-garage-reveal-portrait.webp" alt="" loading="lazy" width="900" height="1350"></button>
             <button type="button" aria-pressed="false" aria-label="Grille and headlamp"><img src="assets/images/details/04-chrome-600.webp" alt="" loading="lazy" width="600" height="1014"></button>
+            <button type="button" aria-pressed="false" aria-label="Walnut and leather"><img src="assets/images/details/05-interior-portrait.webp" alt="" loading="lazy" width="627" height="941"></button>
             <button type="button" aria-pressed="false" aria-label="The double chevron"><img src="assets/images/details/grille.webp" alt="" loading="lazy" width="540" height="400"></button>
             <button type="button" aria-pressed="false" aria-label="Low and long"><img src="assets/images/details/profile.webp" alt="" loading="lazy" width="1024" height="580"></button>
             <button type="button" aria-pressed="false" aria-label="On the road"><img src="assets/images/experience/07-vineyard-640.webp" alt="" loading="lazy" width="640" height="960"></button>
@@ -593,5 +622,6 @@
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/home.js" defer></script>
+  <script src="js/sound.js" defer></script>
 </body>
 </html>

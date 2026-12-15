@@ -52,10 +52,15 @@ scroll position — nothing plays on its own, and every step reverses when scrol
 | 10–30 % | Silhouette appears, warm reflections sweep the body, gentle zoom |
 | 30–50 % | Headlamps light up, garage becomes visible, light shafts + dust |
 | 50–75 % | Full reveal, slow camera move, monogram + headline animation |
-| 75–100 % | Camera pushes into the grille, headline fades, chrome detail takes over |
+| 75–100 % | Camera pushes through the windscreen, headline fades, the interior takes over |
 
-**Exact alignment:** all three hero frames are derived from the *same* photograph
-(`images/garage_oldtimer.jpg`) by `tools/build_assets.py` (lamp masks + tone curves), so they
+After the hero, a pinned **statement scene** keeps the camera inside the car while oversized
+type slides across in opposite directions. On desktop the **Collection** becomes a pinned
+showroom: scrolling switches between six views (with snapping); thumbnails and arrows jump to
+the matching scroll position.
+
+**Exact alignment:** the landscape hero frames are all derived from the *same* photograph
+(`images/traction_dark_garage.png`; phones use `images/garage_oldtimer.jpg`) by `tools/build_assets.py` (lamp masks + tone curves), so they
 overlay pixel-perfectly. Light glows are positioned in image coordinates on a cover-sized
 "plate", so they stay on the headlamps at every viewport size.
 
@@ -66,9 +71,17 @@ pip install opencv-python pillow numpy   # ffmpeg must be on PATH for the video
 python3 tools/build_assets.py
 ```
 
-Missing source images are **not** faked: there is currently no interior photo
-(`details/05-interior.webp` from the brief), so it is not referenced anywhere. Add a source
-image and a line in `build_assets.py` when one exists.
+Missing source images are **not** faked. The interior (`details/05-interior.webp`) comes from
+`images/traction_interior.png`.
+
+## Sound
+
+`js/sound.js` generates an ambient soundscape live with the Web Audio API — no audio files,
+no licences. It is **off by default** and starts only when the visitor clicks *Sound*
+(nav or hero). Layers: garage room tone, slow original chords with reverb, faint record
+crackle, and a four-cylinder idle that wakes with the headlamps and revs gently with scroll
+speed. In the vineyard section the engine fades out and the chords open up. Audio pauses
+when the tab is hidden.
 
 ## Accessibility & performance
 
