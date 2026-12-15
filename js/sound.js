@@ -1,16 +1,16 @@
 /* =====================================================================
-   GENTLEMAN'S GARAGE — generative score (Web Audio API, no audio files)
+   GENTLEMAN'S GARAGE — generative lounge jazz (Web Audio API, no files)
    Off by default; starts only after the visitor switches it on.
-   All music is original and generated live.
+   All music is original and generated live. Quiet and cool by design:
+   no noise, no bells, no sustained drones.
 
    Dramaturgy (follows the hero)
-   - Darkness:   slow, warm chords (pure tones, no noise anywhere in the mix)
-   - Headlamps:  the playing chord slowly blooms open over ~4 s with an airy
-                 unhurried bell line; then, on the next downbeat, a walking bass
-                 fades in; piano comping, a tonal ride and vibraphone phrases join
-                 two bars later (swung ii–V–I–VI cycle in D, 84 bpm)
-   - Scrolling back above the headlamps fades the groove out again
-   - Vineyard:   chords open up and brighten, the groove becomes lighter
+   - Darkness:   a soft, sparse piano — one mellow chord every two bars
+   - Headlamps:  nothing "hits". The piano keeps playing; underneath, a
+                 round upright bass fades in over several seconds; four bars
+                 later a breathy, low saxophone starts short phrases
+   - Scrolling back above the headlamps lets bass and sax fade away again
+   - Vineyard:   the band gets lighter and airier
    ===================================================================== */
 (() => {
   'use strict';
@@ -24,31 +24,31 @@
   const smallSpeaker = window.matchMedia('(pointer: coarse)').matches;
   const LIFT = smallSpeaker ? 2 : 1;
 
-  const TEMPO = 84;                    // bpm, 4/4, swung
+  const VOLUME = 0.5;                  // overall level — change this one number to taste
+  const TEMPO = 76;                    // bpm, 4/4, laid back and swung
   const BEAT = 60 / TEMPO;
-  const SWING = BEAT * 0.66;           // triplet-feel eighths
+  const SWING = BEAT * 0.66;
   const BARS_PER_CHORD = 2;
-  const VOLUME = 0.55;                 // overall level (about -5 dB below before)
   const LIT_ON = 0.31, LIT_OFF = 0.27; // hero progress thresholds (hysteresis)
 
-  // Original jazz cycle in D (ii – V – I – VI): Em9 – A13 – Dmaj9 – B7(b9)
-  // notes = rootless voicings for pads and piano; walk = 8 quarter notes of walking bass (2 bars)
+  // Original ii – V – I – VI cycle in D, rootless piano voicings (Hz),
+  // a soft two-feel bass line (root on 1, fifth or approach on 3) and the
+  // notes the saxophone may choose from (mid register, nothing bright).
   const CHORDS = [
-    { notes: [196.0, 246.94, 293.66, 369.99], walk: [82.41, 98.0, 123.47, 110.0, 98.0, 92.5, 82.41, 103.83],
-      scale: [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66] },
-    { notes: [196.0, 277.18, 369.99, 493.88], walk: [110.0, 138.59, 164.81, 196.0, 185.0, 164.81, 138.59, 77.78],
-      scale: [554.37, 659.25, 739.99, 880.0, 987.77, 1108.73] },
-    { notes: [185.0, 220.0, 277.18, 329.63], walk: [73.42, 92.5, 110.0, 138.59, 123.47, 110.0, 92.5, 65.41],
-      scale: [587.33, 659.25, 739.99, 880.0, 987.77, 1108.73, 1174.66] },
-    { notes: [220.0, 311.13, 369.99, 523.25], walk: [61.74, 77.78, 92.5, 110.0, 98.0, 92.5, 77.78, 87.31],
-      scale: [622.25, 739.99, 880.0, 987.77, 1046.5, 1174.66] }
+    { name: 'Em9', piano: [196.0, 246.94, 293.66, 369.99], bass: [82.41, 123.47, 82.41, 103.83],
+      sax: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88] },
+    { name: 'A13', piano: [196.0, 277.18, 369.99, 493.88], bass: [110.0, 164.81, 110.0, 77.78],
+      sax: [277.18, 329.63, 369.99, 392.0, 440.0, 493.88] },
+    { name: 'Dmaj9', piano: [185.0, 220.0, 277.18, 329.63], bass: [73.42, 110.0, 73.42, 65.41],
+      sax: [293.66, 329.63, 369.99, 440.0, 493.88, 554.37] },
+    { name: 'B7b9', piano: [220.0, 311.13, 369.99, 392.0], bass: [61.74, 92.5, 61.74, 87.31],
+      sax: [311.13, 369.99, 392.0, 440.0, 493.88] }
   ];
 
   let unlockEl = null;
   let ctx = null, master = null, verb = null, on = false, built = false, raf = 0;
-  let padBus = null, padLP = null, grooveBus = null, bassBus = null, drumBus = null;
-  let lit = false, nextBeatTime = 0, beatIndex = 0, lastIgnite = -10, phraseUntil = 0;
-  let lastY = window.scrollY, lastT = performance.now(), velocity = 0;
+  let pianoBus = null, bassBus = null, saxBus = null, bandBus = null;
+  let lit = false, nextBeatTime = 0, beatIndex = 0, phraseUntil = 0;
 
   /* ---------- iOS: play through the silent switch ---------- */
   const silentWav = () => {
@@ -80,7 +80,7 @@
   };
 
   /* ---------- helpers ---------- */
-  const reverb = (seconds = 3.4, decay = 2.4) => {
+  const reverb = (seconds = 2.8, decay = 2.6) => {
     const len = Math.floor(ctx.sampleRate * seconds);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -88,8 +88,8 @@
       // Dark, smooth tail: low-passed impulse so the reverb never hisses
       let lp = 0;
       for (let i = 0; i < len; i++) {
-        lp += 0.18 * ((Math.random() * 2 - 1) - lp);
-        d[i] = lp * 2.2 * Math.pow(1 - i / len, decay);
+        lp += 0.12 * ((Math.random() * 2 - 1) - lp);
+        d[i] = lp * 2.6 * Math.pow(1 - i / len, decay);
       }
     }
     const c = ctx.createConvolver();
@@ -108,6 +108,7 @@
     g.gain.setValueAtTime(peak, t + a + hold);
     g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + rel);
   };
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   /* ---------- graph ---------- */
   const build = () => {
@@ -115,44 +116,38 @@
     master = ctx.createGain();
     master.gain.value = 0;
 
+    // Gentle glue, then a soft ceiling — nothing pumps
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 2; comp.knee.value = 18;
+    comp.threshold.value = -20; comp.ratio.value = 1.8; comp.knee.value = 20;
+    comp.attack.value = 0.03; comp.release.value = 0.4;
+    // Warm overall tone: no brightness above ~4.5 kHz
+    const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4500; tone.Q.value = 0.5;
     const makeup = ctx.createGain(); makeup.gain.value = (smallSpeaker ? 1.5 : 1.0) * VOLUME;
     const limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20;
-    limiter.attack.value = 0.002; limiter.release.value = 0.15;
+    limiter.threshold.value = -6; limiter.knee.value = 0; limiter.ratio.value = 20;
+    limiter.attack.value = 0.003; limiter.release.value = 0.2;
     if (smallSpeaker) {
-      // Bass a phone cannot play only eats headroom: cut it before the compressor
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; hp.Q.value = 0.6;
       master.connect(hp).connect(comp);
     } else {
       master.connect(comp);
     }
-    comp.connect(makeup).connect(limiter).connect(ctx.destination);
+    comp.connect(tone).connect(makeup).connect(limiter).connect(ctx.destination);
     window.GG = window.GG || {};
     window.GG.sound = { ctx, output: limiter };
 
     verb = reverb();
-    const verbGain = ctx.createGain(); verbGain.gain.value = 0.55;
+    const verbGain = ctx.createGain(); verbGain.gain.value = 0.5;
     verb.connect(verbGain).connect(master);
 
-    // Chords
-    padBus = ctx.createGain(); padBus.gain.value = 0.13;
-    padLP = ctx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1600; padLP.Q.value = 0.4;
-    const trem = ctx.createGain();
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
-    const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.1;
-    lfo.connect(lfoAmt).connect(trem.gain); lfo.start();
-    padBus.connect(padLP).connect(trem);
-    trem.connect(master); trem.connect(verb);
+    pianoBus = ctx.createGain(); pianoBus.gain.value = 1;
+    pianoBus.connect(master);
+    const pSend = ctx.createGain(); pSend.gain.value = 0.5; pianoBus.connect(pSend).connect(verb);
 
-    // Groove bus (bass, brushes, ride) — silent until the headlamps light up
-    grooveBus = ctx.createGain(); grooveBus.gain.value = 1;
-    grooveBus.connect(master);
-    bassBus = ctx.createGain(); bassBus.gain.value = 0; bassBus.connect(grooveBus);
-    drumBus = ctx.createGain(); drumBus.gain.value = 0; drumBus.connect(grooveBus);
-    const gSend = ctx.createGain(); gSend.gain.value = 0.18;
-    grooveBus.connect(gSend).connect(verb);
+    bandBus = ctx.createGain(); bandBus.gain.value = 1; bandBus.connect(master);
+    bassBus = ctx.createGain(); bassBus.gain.value = 0; bassBus.connect(bandBus);
+    saxBus = ctx.createGain(); saxBus.gain.value = 0; saxBus.connect(bandBus);
+    const sSend = ctx.createGain(); sSend.gain.value = 0.45; saxBus.connect(sSend).connect(verb);
 
     nextBeatTime = ctx.currentTime + 0.1;
     beatIndex = 0;
@@ -160,183 +155,149 @@
   };
 
   /* ---------- instruments ---------- */
-  const playChord = (t, chord, len) => {
-    chord.notes.forEach((f, i) => {
-      const g = ctx.createGain();
-      const peak = 0.16 / (1 + i * 0.25);
-      // long overlap with the next chord, so changes never leave a gap
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak, t + 3);
-      g.gain.setValueAtTime(peak, t + len + 1);
-      g.gain.linearRampToValueAtTime(0, t + len + 4.5);
-      g.connect(padBus);
-      [-4, 4].forEach((cents, k) => {
-        const o = ctx.createOscillator();
-        o.type = 'sine';
-        o.frequency.value = f * LIFT;
-        o.detune.value = cents * 0.75;
-        o.connect(g); o.start(t); o.stop(t + len + 4.7);
-      });
-    });
-  };
 
-  const pluck = (t, f, vel) => {
-    // Upright-bass pizzicato: triangle + 2nd partial, filter closing quickly
-    const g = ctx.createGain(); env(g, t, 0.012, 0.38 * vel, 0.08, 0.55);
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.5;
-    lp.frequency.setValueAtTime(1100, t); lp.frequency.exponentialRampToValueAtTime(320 * LIFT, t + 0.25);
-    lp.connect(g).connect(bassBus);
-    const f0 = f * LIFT;
-    [[f0, 'triangle', 1], [f0 * 2, 'sine', 0.35]].forEach(([fr, type, amp]) => {
-      const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr;
-      const a = ctx.createGain(); a.gain.value = amp;
-      o.connect(a).connect(lp); o.start(t); o.stop(t + 0.75);
-    });
-  };
-
-  // Soft electric piano (two-operator FM, tone mellows as the note decays)
-  const keys = (t, f, vel) => {
-    const out = ctx.createGain(); env(out, t, 0.006, 0.06 * vel, 0, 1.8);
-    out.connect(drumBus);
+  // Mellow electric piano: two-operator FM with a low index — round, no bell
+  const piano = (t, f, vel, len = 2.4) => {
+    const out = ctx.createGain(); env(out, t, 0.025, 0.045 * vel, 0, len);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.3;
+    out.connect(lp).connect(pianoBus);
     const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = f;
     const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = f;
     const idx = ctx.createGain();
-    idx.gain.setValueAtTime(f * 1.1, t); idx.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.8);
+    idx.gain.setValueAtTime(f * 0.45, t); idx.gain.exponentialRampToValueAtTime(f * 0.02, t + 0.6);
     mod.connect(idx).connect(car.frequency);
     car.connect(out);
-    car.start(t); mod.start(t); car.stop(t + 2); mod.stop(t + 2);
+    car.start(t); mod.start(t); car.stop(t + len + 0.1); mod.stop(t + len + 0.1);
+  };
+  const pianoChord = (t, notes, vel, len) => {
+    notes.forEach((f, i) => piano(t + i * rnd(0.012, 0.03), f * LIFT, vel * (1 - i * 0.08), len));
   };
 
-  // Vibraphone: sine with its 4th partial and a gentle motor tremolo
-  const vibes = (t, f, vel) => {
-    const out = ctx.createGain(); env(out, t, 0.004, 0.05 * vel, 0, 1.6);
-    const trem = ctx.createGain(); trem.gain.value = 0.85;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
-    const depth = ctx.createGain(); depth.gain.value = 0.15;
-    lfo.connect(depth).connect(trem.gain);
-    out.connect(trem).connect(drumBus);
-    [[1, 1], [4, 0.12]].forEach(([r, amp]) => {
-      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
+  // Upright bass: round, short sustain (no drone), soft attack
+  const bass = (t, f, vel) => {
+    const g = ctx.createGain(); env(g, t, 0.03, 0.2 * vel, 0.2, 1.3);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(700, t); lp.frequency.exponentialRampToValueAtTime(240 * LIFT, t + 0.3);
+    lp.connect(g).connect(bassBus);
+    const f0 = f * LIFT;
+    [[f0, 'sine', 1], [f0 * 2, 'sine', 0.22]].forEach(([fr, type, amp]) => {
+      const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr;
       const a = ctx.createGain(); a.gain.value = amp;
-      o.connect(a).connect(out); o.start(t); o.stop(t + 1.8);
-    });
-    lfo.start(t); lfo.stop(t + 1.8);
-  };
-
-  // Ride cymbal made of tones (inharmonic sines, very short) — no noise
-  const ride = (t, vel) => {
-    const out = ctx.createGain(); env(out, t, 0.002, 0.012 * vel, 0, 0.22);
-    out.connect(drumBus);
-    [[3150, 1], [4410, 0.6], [5820, 0.35]].forEach(([f, amp]) => {
-      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-      const a = ctx.createGain(); a.gain.value = amp;
-      o.connect(a).connect(out); o.start(t); o.stop(t + 0.3);
+      o.connect(a).connect(lp); o.start(t); o.stop(t + 1.6);
     });
   };
 
-  // A short improvised vibraphone phrase: a random walk through the chord's scale, swung eighths
-  const phrase = (t, chord) => {
-    const sc = chord.scale;
-    let i = Math.floor(Math.random() * sc.length);
-    const n = 3 + Math.floor(Math.random() * 4);
+  // Saxophone: one legato voice per phrase. Sawtooth through two soft formants
+  // and a gentle low-pass, slow breathy attack, delayed vibrato, small glides.
+  const saxPhrase = (t, notes) => {
+    const voice = ctx.createOscillator(); voice.type = 'sawtooth';
+    const vib = ctx.createOscillator(); vib.frequency.value = 4.8;
+    const vibDepth = ctx.createGain(); vibDepth.gain.value = 0;
+    vib.connect(vibDepth).connect(voice.detune);
+
+    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 1.4;
+    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1350; f2.Q.value = 2;
+    const body = ctx.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 1500; body.Q.value = 0.4;
+    const g1 = ctx.createGain(); g1.gain.value = 0.9;
+    const g2 = ctx.createGain(); g2.gain.value = 0.35;
+    const g3 = ctx.createGain(); g3.gain.value = 0.25;
+    const amp = ctx.createGain(); amp.gain.value = 0.0001;
+    voice.connect(f1).connect(g1).connect(amp);
+    voice.connect(f2).connect(g2).connect(amp);
+    voice.connect(body).connect(g3).connect(amp);
+    amp.connect(saxBus);
+
     let time = t;
-    for (let k = 0; k < n; k++) {
-      vibes(time, sc[i] * (smallSpeaker ? 1 : 0.5) * 2, k === 0 ? 0.9 : 0.6 + Math.random() * 0.3);
-      i = Math.max(0, Math.min(sc.length - 1, i + (Math.random() < 0.55 ? -1 : 1) * (Math.random() < 0.25 ? 2 : 1)));
-      time += k % 2 === 0 ? SWING : BEAT - SWING;
-    }
+    notes.forEach(([f, dur], i) => {
+      const fr = f * (smallSpeaker ? 1 : 1);
+      if (i === 0) voice.frequency.setValueAtTime(fr, time);
+      else voice.frequency.setTargetAtTime(fr, time, 0.035); // small glide between notes
+      // each note swells in softly and breathes out a little before the next
+      amp.gain.setTargetAtTime(0.05 * rnd(0.85, 1), time, 0.06);
+      amp.gain.setTargetAtTime(0.02, time + dur * 0.7, 0.08);
+      // vibrato only on longer notes, after they settle
+      vibDepth.gain.setTargetAtTime(dur > BEAT ? 14 : 0, time + Math.min(0.35, dur * 0.5), 0.15);
+      time += dur;
+    });
+    amp.gain.setTargetAtTime(0.0001, time, 0.18);
+    vibDepth.gain.setTargetAtTime(0, time, 0.1);
+    voice.start(t); vib.start(t);
+    voice.stop(time + 1.2); vib.stop(time + 1.2);
     return time;
   };
 
-  // The headlamps: a slow bloom on the chord that is playing, with a soft bell line.
-  // No hard attack anywhere — everything swells in over several seconds.
-  const currentChord = () => CHORDS[Math.floor(Math.floor(beatIndex / 4) / BARS_PER_CHORD) % CHORDS.length];
-  const ignite = (t) => {
-    const chord = currentChord();
-
-    // 2. bloom: the current chord an octave up, warm triangles, filter opening slowly
-    const bloomLP = ctx.createBiquadFilter(); bloomLP.type = 'lowpass'; bloomLP.Q.value = 0.5;
-    bloomLP.frequency.setValueAtTime(500, t); bloomLP.frequency.exponentialRampToValueAtTime(2600, t + 4.5);
-    bloomLP.frequency.exponentialRampToValueAtTime(1400, t + 12);
-    const bg = ctx.createGain();
-    bg.gain.setValueAtTime(0.0001, t);
-    bg.gain.linearRampToValueAtTime(0.09, t + 4);
-    bg.gain.setValueAtTime(0.09, t + 6);
-    bg.gain.exponentialRampToValueAtTime(0.0001, t + 14);
-    bloomLP.connect(bg); bg.connect(master); bg.connect(verb);
-    chord.notes.forEach((f) => {
-      [-6, 6].forEach((c) => {
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * 2 * LIFT; o.detune.value = c * 0.6;
-        const a = ctx.createGain(); a.gain.value = 0.07;
-        o.connect(a).connect(bloomLP); o.start(t); o.stop(t + 14.2);
-      });
-    });
-
-    // 3. bell line, unhurried, rising through the chord as the light reaches full
-    const bells = chord.notes.slice(1).map((f) => f * 4).concat([chord.notes[0] * 8]);
-    bells.forEach((f, i) => {
-      const nt = t + 2.2 + i * 0.32;
-      const g = ctx.createGain(); env(g, nt, 0.03, 0.045 - i * 0.004, 0, 3.2);
-      g.connect(master); g.connect(verb);
-      [[1, 1], [2.76, 0.25], [5.4, 0.06]].forEach(([r, amp]) => {
-        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
-        const a = ctx.createGain(); a.gain.value = amp;
-        o.connect(a).connect(g); o.start(nt); o.stop(nt + 3.4);
-      });
-    });
-    return t;
+  // A short, relaxed phrase: 3–6 notes, mostly stepwise, long last note
+  const makePhrase = (chord) => {
+    const sc = chord.sax;
+    let i = Math.floor(rnd(1, sc.length - 1));
+    const n = 3 + Math.floor(Math.random() * 4);
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const last = k === n - 1;
+      const dur = last ? BEAT * rnd(1.5, 2.5) : (k % 2 === 0 ? SWING : BEAT - SWING) * (Math.random() < 0.3 ? 2 : 1);
+      out.push([sc[i], dur]);
+      const step = Math.random() < 0.7 ? 1 : 2;
+      i = Math.max(0, Math.min(sc.length - 1, i + (Math.random() < 0.55 ? -step : step)));
+    }
+    return out;
   };
 
-  // Next downbeat at or after time t (so the groove never starts mid-bar)
+  /* ---------- band in / out (smooth, no accents) ---------- */
   const nextDownbeat = (t) => {
     let time = nextBeatTime, idx = beatIndex;
     while (idx % 4 !== 0 || time < t) { time += BEAT; idx++; }
     return time;
   };
-
-  const grooveIn = (from) => {
-    const bassStart = nextDownbeat(from + 2.5);
-    const drumStart = bassStart + 4 * BEAT * 2;   // brushes join two bars later
-    [[bassBus, bassStart, 7], [drumBus, drumStart, 9]].forEach(([bus, start, len]) => {
-      const now = ctx.currentTime;
-      bus.gain.cancelScheduledValues(now);
-      bus.gain.setValueAtTime(bus.gain.value, now);
-      bus.gain.linearRampToValueAtTime(bus.gain.value, start);
-      bus.gain.linearRampToValueAtTime(1, start + len);
-    });
+  const bandIn = (from) => {
+    const bassStart = nextDownbeat(from + 0.5);
+    const now = ctx.currentTime;
+    bassBus.gain.cancelScheduledValues(now);
+    bassBus.gain.setValueAtTime(bassBus.gain.value, now);
+    bassBus.gain.linearRampToValueAtTime(bassBus.gain.value, bassStart);
+    bassBus.gain.linearRampToValueAtTime(1, bassStart + 8);
+    saxBus.gain.cancelScheduledValues(now);
+    saxBus.gain.setValueAtTime(saxBus.gain.value, now);
+    saxBus.gain.linearRampToValueAtTime(1, bassStart + 6);
+    phraseUntil = Math.max(phraseUntil, bassStart + BEAT * 16); // sax enters four bars later
   };
-  const grooveOut = () => {
-    ramp(drumBus.gain, 0, 3);
-    ramp(bassBus.gain, 0, 5);
+  const bandOut = () => {
+    ramp(saxBus.gain, 0, 4);
+    ramp(bassBus.gain, 0, 6);
   };
 
   /* ---------- scheduler (look-ahead) ---------- */
   const schedule = () => {
-    const ahead = ctx.currentTime + 0.25;
+    const ahead = ctx.currentTime + 0.3;
     while (nextBeatTime < ahead) {
       const t = nextBeatTime;
       const beatInBar = beatIndex % 4;
       const bar = Math.floor(beatIndex / 4);
       const chord = CHORDS[Math.floor(bar / BARS_PER_CHORD) % CHORDS.length];
       const barInChord = bar % BARS_PER_CHORD;
-      if (beatInBar === 0 && barInChord === 0) playChord(t, chord, BARS_PER_CHORD * 4 * BEAT);
 
-      // Groove notes are always scheduled; the buses decide whether they are heard.
-      // Walking bass: one note per beat, slightly swung accent on 2 and 4
-      pluck(t, chord.walk[barInChord * 4 + beatInBar], beatInBar % 2 ? 0.75 : 0.95);
+      // Piano — always, and never silent: a chord each bar, a soft answering note
+      // on beat 3, so the sound flows continuously from bar to bar.
+      if (beatInBar === 0) {
+        if (barInChord === 0) pianoChord(t, chord.piano, lit ? 0.8 : 0.95, BEAT * 7);
+        else pianoChord(t + rnd(0, 0.04), chord.piano.slice(1), lit ? 0.5 : 0.6, BEAT * 6);
+      }
+      if (beatInBar === 2) {
+        const n = chord.piano[Math.floor(rnd(1, chord.piano.length))];
+        piano(t + (Math.random() < 0.5 ? 0 : SWING), n * 2 * LIFT, 0.35, BEAT * 3);
+      }
+      if (lit && beatInBar === 1 && barInChord === 1 && Math.random() < 0.6) {
+        pianoChord(t + SWING, chord.piano.slice(1), 0.45, BEAT * 1.5);
+      }
 
-      // Piano comping, Charleston rhythm: on 1 and on the swung "and" of 2
-      const voicing = chord.notes.map((f) => f * LIFT);
-      if (beatInBar === 0 && Math.random() < 0.8) voicing.forEach((f, i) => keys(t + i * 0.014, f, 0.7));
-      if (beatInBar === 1 && Math.random() < 0.7) voicing.slice(1).forEach((f, i) => keys(t + SWING + i * 0.014, f, 0.55));
+      // Bass — always scheduled (two-feel: beats 1 and 3); the bus decides if it is heard
+      if (beatInBar === 0 || beatInBar === 2) {
+        bass(t, chord.bass[barInChord * 2 + beatInBar / 2], beatInBar === 0 ? 1 : 0.8);
+      }
 
-      // Ride: ding, ding-a, ding, ding-a
-      ride(t, beatInBar % 2 ? 1 : 0.8);
-      if (beatInBar % 2 === 1) ride(t + SWING, 0.55);
-
-      // Vibraphone answers now and then
-      if (lit && beatInBar === 0 && t >= phraseUntil && Math.random() < 0.45) {
-        phraseUntil = phrase(t + (Math.random() < 0.5 ? BEAT : BEAT * 2), chord) + BEAT * 2;
+      // Saxophone — only with the band, now and then, with plenty of space
+      if (lit && beatInBar === 0 && t >= phraseUntil && Math.random() < 0.5) {
+        const start = t + BEAT * (Math.random() < 0.5 ? 1 : 0.66);
+        phraseUntil = saxPhrase(start, makePhrase(chord)) + BEAT * 4;
       }
 
       nextBeatTime += BEAT;
@@ -366,29 +327,13 @@
     if (!on || !built || ctx.state !== 'running') return;
     schedule();
 
-    const now = performance.now();
-    const y = window.scrollY;
-    const dt = Math.max(16, now - lastT);
-    velocity += (Math.abs(y - lastY) / dt - velocity) * 0.08;
-    lastY = y; lastT = now;
-
     const hp = heroProgress();
     const t = ctx.currentTime;
-    if (!lit && hp >= LIT_ON) {
-      lit = true;
-      // the musical moment — not repeated if it has just played
-      if (t - lastIgnite > 10) ignite(t + 0.05);
-      lastIgnite = t;
-      grooveIn(t);
-    } else if (lit && hp < LIT_OFF) {
-      lit = false;
-      grooveOut();
-    }
+    if (!lit && hp >= LIT_ON) { lit = true; bandIn(t); }
+    else if (lit && hp < LIT_OFF) { lit = false; bandOut(); }
 
     const vineyard = sectionVisible('.experiences');
-    grooveBus.gain.setTargetAtTime(1 - vineyard * 0.45, t, 2);
-    padLP.frequency.setTargetAtTime((smallSpeaker ? 1700 : 1100) + vineyard * 1500 + Math.min(400, velocity * 200), t, 1.5);
-    padBus.gain.setTargetAtTime((lit ? 0.08 : 0.13) + vineyard * 0.03, t, 3);
+    bandBus.gain.setTargetAtTime(1 - vineyard * 0.4, t, 3);
   };
 
   /* ---------- on / off ---------- */
@@ -406,7 +351,7 @@
       // iOS: must happen synchronously inside the tap, before any await
       unlockPlayback();
       const resumed = ctx.state !== 'running' ? ctx.resume() : Promise.resolve();
-      ramp(master.gain, 1, 2.5);
+      ramp(master.gain, 1, 3);
       if (!raf) tick();
       try { await resumed; } catch (e) { /* handled below */ }
       if (ctx.state !== 'running') {
@@ -416,9 +361,9 @@
       }
       nextBeatTime = Math.max(nextBeatTime, ctx.currentTime + 0.1);
     } else if (built) {
-      ramp(master.gain, 0, 0.8);
+      ramp(master.gain, 0, 1.2);
       if (unlockEl) unlockEl.pause();
-      setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend(); }, 900);
+      setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend(); }, 1300);
     }
     if (store) store.set('gg_sound', on ? 'on' : 'off');
     render();

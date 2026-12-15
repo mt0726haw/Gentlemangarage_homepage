@@ -76,17 +76,18 @@ Missing source images are **not** faked. The interior (`details/05-interior.webp
 
 ## Sound
 
-`js/sound.js` generates an original score live with the Web Audio API — no audio files,
-no licences, and no noise sources at all (pure tones only, dark reverb). It is **off by
-default** and starts only when the visitor taps *Sound* (nav or hero).
+`js/sound.js` generates original, quiet lounge jazz live with the Web Audio API — no audio
+files, no licences, no noise, no bells, no sustained drones. It is **off by default** and starts
+only when the visitor taps *Sound* (nav or hero).
 
-- **Darkness:** soft jazz chords (rootless voicings) from pure sine tones
-- **Headlamps (≈31 % of the hero):** the playing chord blooms open with an unhurried bell
-  line; then a walking bass fades in, followed by piano comping (Charleston rhythm), a ride
-  cymbal built from tones (no noise) and short improvised vibraphone phrases. It follows an
-  original swung ii–V–I–VI cycle in D at 84 bpm. Scrolling back fades the groove out.
-- **Vineyard:** chords open up and brighten, the groove gets lighter
-- **Level:** overall volume is set by `VOLUME` at the top of `js/sound.js`
+- **Darkness:** a soft electric piano plays a mellow chord each bar with a quiet answering note
+- **Headlamps (≈31 % of the hero):** nothing hits. Under the piano a round upright bass fades
+  in over about 8 s; four bars later a low, breathy saxophone plays short improvised phrases
+  with plenty of space (original swung ii–V–I–VI cycle in D, 76 bpm). Scrolling back lets bass
+  and sax fade away.
+- **Vineyard:** the band gets lighter
+- **Level:** set by `VOLUME` at the top of `js/sound.js` (currently 0.5); overall tone is
+  low-passed at 4.5 kHz so nothing sounds bright
 
 On phones the mix is lifted an octave and the bass is filtered, because small speakers
 can't play it. On iOS the page requests a playback audio session, so sound also plays with
