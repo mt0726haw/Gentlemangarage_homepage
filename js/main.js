@@ -115,7 +115,11 @@
         io.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    revealEls.forEach((el) => io.observe(el));
+    // Image masks start as soon as any part is on screen, so no column sits empty
+    const maskIO = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); maskIO.unobserve(e.target); } });
+    }, { threshold: 0 });
+    revealEls.forEach((el) => (el.dataset.reveal === 'mask' ? maskIO : io).observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-in'));
   }
@@ -201,9 +205,21 @@
           const res = await fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
           if (!res.ok) throw new Error('Request failed');
         }
-        if (status) status.textContent = 'Thank you. We will be in touch personally.';
-        if (btn) btn.innerHTML = '<span>Thank you</span>';
-        form.reset();
+        if (!action && form.dataset.mailto) {
+          // No form service yet: hand the enquiry to the visitor's mail app
+          const data = new FormData(form);
+          const body = [...data.entries()].map(([k, v]) => `${k}: ${v}`).join('\n');
+          window.location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent('Enquiry — Gentleman\'s Garage')}&body=${encodeURIComponent(body)}`;
+          if (status) status.textContent = 'Your mail app opens with the enquiry — please send it from there.';
+        } else if (!action) {
+          // Nothing is connected: say so honestly instead of a false confirmation
+          if (status) status.textContent = 'Online enquiries are not open yet. Please contact us directly.';
+          return;
+        } else {
+          if (status) status.textContent = 'Thank you. We will be in touch personally.';
+          if (btn) btn.innerHTML = '<span>Thank you</span>';
+          form.reset();
+        }
       } catch (err) {
         if (status) status.textContent = 'Sorry — your message could not be sent. Please try again later.';
       } finally {
