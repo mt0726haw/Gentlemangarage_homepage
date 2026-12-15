@@ -1,203 +1,597 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gentleman's Garage — AI & Classic Cars</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Gentleman's Garage — Where Heritage Meets Intelligence</title>
+  <meta name="description" content="Gentleman's Garage is a private classic car garage uniting automotive heritage, handcraft and artificial intelligence — with classic car drives, vineyard tours and wine experiences.">
+  <meta name="theme-color" content="#080808">
+  <link rel="canonical" href="https://mt0726haw.github.io/Gentlemangarage_homepage/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Gentleman's Garage">
+  <meta property="og:title" content="Gentleman's Garage — Where Heritage Meets Intelligence">
+  <meta property="og:description" content="Classic automobiles, handcraft, artificial intelligence and wine — a private garage experience.">
+  <meta property="og:url" content="https://mt0726haw.github.io/Gentlemangarage_homepage/">
+  <meta property="og:image" content="https://mt0726haw.github.io/Gentlemangarage_homepage/assets/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+
+  <!-- Critical hero assets -->
+  <link rel="preload" as="image" href="assets/images/hero/01-dark-silhouette.webp"
+        imagesrcset="assets/images/hero/01-dark-silhouette-1280.webp 1280w, assets/images/hero/01-dark-silhouette.webp 1920w"
+        imagesizes="100vw" media="(orientation: landscape)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero/01-dark-silhouette-portrait.webp" media="(orientation: portrait)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero/02-headlights.webp"
+        imagesrcset="assets/images/hero/02-headlights-1280.webp 1280w, assets/images/hero/02-headlights.webp 1920w"
+        imagesizes="100vw" media="(orientation: landscape)">
+  <link rel="preload" as="image" href="assets/images/hero/02-headlights-portrait.webp" media="(orientation: portrait)">
+  <link rel="preload" as="script" href="assets/vendor/gsap.min.js">
+
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-300-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-300-italic.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AutomotiveBusiness",
+    "name": "Gentleman's Garage",
+    "slogan": "Where Heritage Meets Intelligence",
+    "description": "Private classic car garage uniting automotive heritage, handcraft and artificial intelligence, with classic car and vineyard experiences.",
+    "url": "https://mt0726haw.github.io/Gentlemangarage_homepage/",
+    "image": "https://mt0726haw.github.io/Gentlemangarage_homepage/assets/images/og-image.jpg"
+  }
+  </script>
 </head>
-<body>
+<body class="page-home">
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- NAVIGATION -->
-  <nav class="main-nav">
-    <div class="nav-links">
-      <a href="index.html" class="active">HOME</a>
-      <a href="pages/about.html">ABOUT</a>
-      <a href="pages/services.html">SERVICES</a>
-      <a href="pages/gallery.html">GALLERY</a>
-      <a href="pages/contact.html">CONTACT</a>
-    </div>
-    <a href="pages/contact.html" class="nav-cta">GET IN TOUCH</a>
-  </nav>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="monogram" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30.5" fill="none" stroke="currentColor" stroke-width="1"/>
+      <circle cx="32" cy="32" r="26.5" fill="none" stroke="currentColor" stroke-width=".5" opacity=".55"/>
+      <text x="32" y="39.5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" font-weight="400" letter-spacing="1" fill="currentColor">GG</text>
+    </symbol>
+  </svg>
 
-  <!-- HERO SECTION with swappable backgrounds -->
-  <section class="hero" id="hero">
-    <div class="hero-slides">
-      <div class="hero-slide active" style="background-image: url('images/garage_oldtimer.jpg')"></div>
-      <div class="hero-slide" style="background-image: url('images/wine_tour_oldtimer.jpg')"></div>
-      <div class="hero-slide" style="background-image: url('images/mobile_final_clean.jpg')"></div>
-    </div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1 class="hero-title">GENTLEMAN'S GARAGE</h1>
-      <div class="hero-divider">
-        <span class="line"></span>
-        <span class="hero-subtitle">AI & CLASSIC CARS</span>
-        <span class="line"></span>
-      </div>
-      <h2 class="hero-tagline">Where AI Meets Classic Cars</h2>
-      <p class="hero-desc">Blending cutting-edge AI technology with timeless automotive passion.<br>Experience the future of classic cars.</p>
-      <div class="hero-buttons">
-        <a href="pages/services.html" class="btn btn-outline">OUR SERVICES</a>
-        <a href="pages/about.html" class="btn btn-outline">LEARN MORE</a>
-      </div>
-    </div>
-    <!-- Slide indicators -->
-    <div class="hero-indicators">
-      <button class="indicator active" data-slide="0"></button>
-      <button class="indicator" data-slide="1"></button>
-      <button class="indicator" data-slide="2"></button>
-    </div>
-  </section>
+  <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
 
-  <!-- SERVICES PREVIEW -->
-  <section class="services-preview">
-    <div class="services-grid">
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-cogs"></i></div>
-        <h3>AI-Enhanced Restoration</h3>
-        <p>Harness the power of AI to restore and optimize classic cars to perfection.</p>
-      </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-car"></i></div>
-        <h3>Custom Builds & Tuning</h3>
-        <p>Merge the beauty of classic design with cutting-edge AI enhancements.</p>
-      </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-shield-halved"></i></div>
-        <h3>Exclusive Events & Community</h3>
-        <p>Join a community of classic car enthusiasts and AI innovators.</p>
-      </div>
-    </div>
-  </section>
+  <!-- ============ NAVIGATION ============ -->
+  <header class="site-nav" data-nav>
+    <a class="brand" href="#top" aria-label="Gentleman's Garage — back to top">
+      <svg class="brand__mark" aria-hidden="true"><use href="#monogram"/></svg>
+      <span class="brand__word">Gentleman's Garage</span>
+    </a>
+    <nav class="site-nav__links" aria-label="Primary">
+      <ul>
+        <li><a href="#garage">The Garage</a></li>
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#intelligence">Intelligence</a></li>
+        <li><a href="#experiences">Experiences</a></li>
+        <li><a href="#journal">Journal</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--line site-nav__cta" href="#contact" data-interest="Classic Car Experience"><span>Book an Experience</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="nav-toggle__label">Menu</span><span class="nav-toggle__lines" aria-hidden="true"></span>
+    </button>
+  </header>
 
- <!-- VINEYARD / SECOND HERO SECTION -->
-<section class="vineyard-section">
-  
-  <!-- Hintergrund-Video -->
-  <video class="vineyard-video" autoplay muted loop playsinline>
-    <source src="videos/vine_collage.mp4" type="video/mp4">
-  </video>
-
-  <div class="hero-overlay"></div>
-
-  <div class="vineyard-content">
-    <div class="vineyard-left">
-      <h2 class="vineyard-title">SCAN & WATCH<br>VINEYARD TOURS</h2>
-      <p class="vineyard-desc">Explore vineyards virtually with our QR code videos on the finest estates and wineries.</p>
-
-      <div class="qr-block">
-        <div class="qr-placeholder">
-          <i class="fas fa-qrcode"></i>
-        </div>
-        <a href="#" class="btn btn-outline">SCAN TO WATCH</a>
-      </div>
-    </div>
-
-    <div class="vineyard-right">
-      <div class="phone-mockup">
-        <i class="fas fa-mobile-screen-button"></i>
-      </div>
-    </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Mobile">
+      <ol>
+        <li><a href="#garage"><span>01</span>The Garage</a></li>
+        <li><a href="#collection"><span>02</span>Collection</a></li>
+        <li><a href="#intelligence"><span>03</span>Intelligence</a></li>
+        <li><a href="#experiences"><span>04</span>Experiences</a></li>
+        <li><a href="#journal"><span>05</span>Journal</a></li>
+        <li><a href="#contact"><span>06</span>Contact</a></li>
+      </ol>
+    </nav>
+    <a class="btn btn--gold" href="#contact">Book an Experience</a>
   </div>
 
-  <div class="vineyard-buttons">
-    <a href="pages/services.html" class="btn btn-outline">OUR SERVICES</a>
-    <a href="pages/about.html" class="btn btn-outline">LEARN MORE</a>
-  </div>
+  <main id="main">
 
-</section>
+    <!-- ============ CINEMATIC HERO ============ -->
+    <section class="hero" id="top" aria-label="Introduction">
+      <div class="hero__stage">
+        <div class="hero__camera">
+          <div class="hero__plate" role="img" aria-label="A black Citroën Traction Avant 11 CV emerging from the darkness of a historic garage, its headlamps lit.">
+            <picture class="hero__frame hero__frame--1">
+              <source media="(orientation: portrait)" srcset="assets/images/hero/01-dark-silhouette-portrait.webp" width="900" height="1350">
+              <img src="assets/images/hero/01-dark-silhouette.webp" srcset="assets/images/hero/01-dark-silhouette-1280.webp 1280w, assets/images/hero/01-dark-silhouette.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" fetchpriority="high" decoding="async">
+            </picture>
+            <div class="hero__sheen" aria-hidden="true"></div>
+            <picture class="hero__frame hero__frame--2">
+              <source media="(orientation: portrait)" srcset="assets/images/hero/02-headlights-portrait.webp" width="900" height="1350">
+              <img src="assets/images/hero/02-headlights.webp" srcset="assets/images/hero/02-headlights-1280.webp 1280w, assets/images/hero/02-headlights.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" decoding="async">
+            </picture>
+            <picture class="hero__frame hero__frame--3">
+              <source media="(orientation: portrait)" srcset="assets/images/hero/03-garage-reveal-portrait.webp" width="900" height="1350">
+              <img src="assets/images/hero/03-garage-reveal.webp" srcset="assets/images/hero/03-garage-reveal-1280.webp 1280w, assets/images/hero/03-garage-reveal.webp 1920w" sizes="100vw" width="1920" height="1200" alt="" decoding="async">
+            </picture>
+            <span class="hero__lamp hero__lamp--l" aria-hidden="true"></span>
+            <span class="hero__lamp hero__lamp--r" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="hero__beams" aria-hidden="true"><span></span><span></span><span></span></div>
+        <canvas class="hero__dust" aria-hidden="true"></canvas>
+        <picture class="hero__detail" aria-hidden="true">
+          <source media="(orientation: portrait)" srcset="assets/images/details/04-chrome.webp">
+          <img src="assets/images/details/04-chrome-wide.webp" width="1600" height="1275" alt="" loading="lazy" decoding="async">
+        </picture>
+        <div class="hero__vignette" aria-hidden="true"></div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="grain" aria-hidden="true"></div>
 
-  <!-- WINE SERVICES -->
-  <section class="services-preview wine-services">
-    <div class="services-grid">
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-wine-glass"></i></div>
-        <h3>Luxury Wine Tours</h3>
-        <p>Embark on scenic wine tours paired with drives in classic cars.</p>
-      </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-car-side"></i></div>
-        <h3>Trunk Cellars & Tastings</h3>
-        <p>Transform your classic car's trunk wine cellar for exclusive tastings.</p>
-      </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-shield-halved"></i></div>
-        <h3>Exclusive Events & Community</h3>
-        <p>Join a community that celebrates the finer: vintage cars and fine wines.</p>
-      </div>
-    </div>
-  </section>
+        <div class="hero__intro">
+          <svg class="hero__intro-mark" aria-hidden="true"><use href="#monogram"/></svg>
+          <p class="hero__intro-line">Every legend begins in darkness.</p>
+          <div class="scroll-cue" aria-hidden="true"><span class="scroll-cue__label">Scroll</span><span class="scroll-cue__line"></span></div>
+        </div>
 
-  <!-- ABOUT TEASER -->
-  <section class="about-teaser">
-    <div class="container">
-      <h2>The Art of Automotive Excellence</h2>
-      <p>At Gentleman's Garage, we believe that classic cars deserve the finest care — enhanced by the precision of artificial intelligence. Our team of master craftsmen and AI engineers work together to preserve automotive heritage while pushing the boundaries of what's possible.</p>
-      <a href="pages/about.html" class="btn btn-outline">DISCOVER OUR STORY</a>
-    </div>
-  </section>
+        <div class="hero__title">
+          <svg class="hero__crest" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="hero__crest-ring" cx="32" cy="32" r="30.5" fill="none" stroke="currentColor" stroke-width=".8" pathLength="1"/>
+            <circle class="hero__crest-ring hero__crest-ring--inner" cx="32" cy="32" r="26.5" fill="none" stroke="currentColor" stroke-width=".4" pathLength="1"/>
+            <text class="hero__crest-text" x="32" y="39.5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" fill="currentColor">GG</text>
+          </svg>
+          <h1 class="hero__headline"><span class="sr-only">Gentleman's Garage</span><span class="hero__letters" aria-hidden="true" data-letters>GENTLEMAN’S GARAGE</span></h1>
+          <span class="hero__rule" aria-hidden="true"></span>
+          <p class="hero__sub">Where Heritage Meets Intelligence.</p>
+        </div>
 
-  <!-- GALLERY TEASER -->
-  <section class="gallery-teaser">
-    <h2>Our Collection</h2>
-    <div class="gallery-grid">
-      <div class="gallery-item" style="background-image: url('images/wine_event_image2.jpg')"></div>
-      <div class="gallery-item" style="background-image: url('images/hero-vineyard.jpg.jpg')"></div>
-      <div class="gallery-item" style="background-image: url('images/gallery-3.jpg')"></div>
-      <div class="gallery-item" style="background-image: url('images/gallery-4.jpg')"></div>
-    </div>
-    <a href="pages/gallery.html" class="btn btn-outline" style="margin-top:2rem">VIEW FULL GALLERY</a>
-  </section>
+        <div class="hero__caption" aria-hidden="true">
+          <span class="hero__caption-k">Nº 01</span>
+          <span class="hero__caption-v">Citroën Traction Avant 11 CV</span>
+        </div>
 
-  <!-- BOOKING TEASER (hidden by default — developer toggle) -->
-  <section class="booking-section" id="booking-section" style="display:none;">
-    <div class="container">
-      <h2>Book Your Experience</h2>
-      <p>Reserve your exclusive classic car experience or vineyard tour.</p>
-      <a href="pages/booking.html" class="btn btn-gold">BOOK NOW</a>
-    </div>
-  </section>
+        <ol class="hero__chapters" aria-hidden="true">
+          <li>Darkness</li><li>Silhouette</li><li>Light</li><li>Reveal</li><li>Detail</li>
+        </ol>
+      </div>
+    </section>
 
-  <!-- FOOTER -->
-  <footer class="main-footer">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h3>Gentleman's Garage</h3>
-        <p>Where AI meets timeless automotive passion.</p>
+    <!-- ============ THE GARAGE ============ -->
+    <section class="section garage" id="garage" data-nav-light aria-labelledby="garage-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow" data-reveal><span>01</span>The Garage</p>
+          <h2 class="display" id="garage-title" data-split>More than <em>a garage.</em></h2>
+        </header>
+
+        <div class="garage__grid">
+          <figure class="garage__figure garage__figure--main" data-reveal="mask">
+            <img src="assets/images/details/04-chrome.webp" srcset="assets/images/details/04-chrome-600.webp 600w, assets/images/details/04-chrome.webp 828w" sizes="(min-width: 960px) 40vw, 90vw" width="828" height="1400" alt="Close-up of the chromed grille and a glowing headlamp of a black Traction Avant." loading="lazy" decoding="async" data-parallax="-6">
+            <figcaption>Chrome, lacquer and light — detail of the 11 CV front.</figcaption>
+          </figure>
+
+          <div class="garage__text">
+            <p class="lead" data-reveal>A private place where classic automobiles are kept, cared for and celebrated — by people who believe a car is a story told in steel.</p>
+            <ol class="garage__pillars">
+              <li data-reveal>
+                <span class="pillar__no">I</span>
+                <h3>Passion</h3>
+                <p>We collect what moves us: cars with character, provenance and the quiet confidence of real engineering.</p>
+              </li>
+              <li data-reveal>
+                <span class="pillar__no">II</span>
+                <h3>Handcraft</h3>
+                <p>Lacquer, leather, chrome and mechanics are treated by hand — patiently, and with respect for the original.</p>
+              </li>
+              <li data-reveal>
+                <span class="pillar__no">III</span>
+                <h3>Heritage</h3>
+                <p>Every detail is documented, so that a car's history is preserved alongside the car itself.</p>
+              </li>
+            </ol>
+          </div>
+
+          <figure class="garage__figure garage__figure--small" data-reveal="mask">
+            <img src="assets/images/details/headlamp.webp" width="360" height="360" alt="A lit round headlamp in the dark garage." loading="lazy" decoding="async" data-parallax="10">
+          </figure>
+        </div>
+
+        <blockquote class="garage__quote" data-reveal>
+          <p>“We don't simply restore cars. We return them to their stories.”</p>
+        </blockquote>
       </div>
-      <div class="footer-col">
-        <h4>Navigation</h4>
-        <a href="index.html">Home</a>
-        <a href="pages/about.html">About</a>
-        <a href="pages/services.html">Services</a>
-        <a href="pages/gallery.html">Gallery</a>
-        <a href="pages/contact.html">Contact</a>
-      </div>
-      <div class="footer-col">
-        <h4>Services</h4>
-        <a href="pages/services.html">AI Restoration</a>
-        <a href="pages/services.html">Custom Builds</a>
-        <a href="pages/services.html">Wine Tours</a>
-        <a href="pages/services.html">Events</a>
-      </div>
-      <div class="footer-col">
-        <h4>Connect</h4>
-        <div class="social-links">
-          <a href="#"><i class="fab fa-instagram"></i></a>
-          <a href="#"><i class="fab fa-facebook"></i></a>
-          <a href="#"><i class="fab fa-youtube"></i></a>
-          <a href="#"><i class="fab fa-linkedin"></i></a>
+    </section>
+
+    <!-- ============ COLLECTION ============ -->
+    <section class="section collection" id="collection" aria-labelledby="collection-title">
+      <div class="wrap">
+        <header class="section-head section-head--split">
+          <div>
+            <p class="eyebrow" data-reveal><span>02</span>The Collection</p>
+            <h2 class="display" id="collection-title" data-split>Citroën Traction Avant <em>11 CV</em></h2>
+          </div>
+          <p class="section-head__aside" data-reveal>“La Reine de la Route” — the Queen of the Road. The centrepiece of our garage.</p>
+        </header>
+
+        <div class="gallery" data-gallery>
+          <div class="gallery__stage" aria-roledescription="carousel" aria-label="Citroën Traction Avant 11 CV gallery">
+            <figure class="gallery__slide is-active" aria-roledescription="slide" aria-label="1 of 5">
+              <img src="assets/images/hero/03-garage-reveal-1280.webp" srcset="assets/images/hero/03-garage-reveal-1280.webp 1280w, assets/images/hero/03-garage-reveal.webp 1920w" sizes="(min-width: 960px) 62vw, 100vw" width="1280" height="800" alt="The black Traction Avant 11 CV in the historic garage, headlamps on." loading="lazy" decoding="async">
+              <figcaption>In the garage</figcaption>
+            </figure>
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="2 of 5">
+              <img src="assets/images/details/04-chrome-wide.webp" width="1600" height="1275" alt="Detail of the chromed radiator grille and headlamp." loading="lazy" decoding="async">
+              <figcaption>Grille &amp; headlamp</figcaption>
+            </figure>
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="3 of 5">
+              <img src="assets/images/details/grille.webp" width="540" height="400" alt="Front view of the radiator grille with its double chevron." loading="lazy" decoding="async">
+              <figcaption>The double chevron</figcaption>
+            </figure>
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="4 of 5">
+              <img src="assets/images/details/profile.webp" width="1024" height="580" alt="Three-quarter view showing the low, long stance of the car." loading="lazy" decoding="async">
+              <figcaption>Low and long</figcaption>
+            </figure>
+            <figure class="gallery__slide" aria-roledescription="slide" aria-label="5 of 5">
+              <img src="assets/images/experience/07-vineyard-640.webp" srcset="assets/images/experience/07-vineyard-640.webp 640w, assets/images/experience/07-vineyard.webp 1024w" sizes="(min-width: 960px) 62vw, 100vw" width="640" height="960" alt="The Traction Avant on a gravel road through vineyards at sunset." loading="lazy" decoding="async" style="object-position: 50% 78%">
+              <figcaption>On the road</figcaption>
+            </figure>
+
+            <div class="gallery__controls">
+              <span class="gallery__count"><span data-gallery-current>01</span> / 05</span>
+              <button class="gallery__btn" type="button" data-gallery-prev aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button class="gallery__btn" type="button" data-gallery-next aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+          </div>
+
+          <div class="gallery__thumbs" role="group" aria-label="Choose image">
+            <button type="button" class="is-active" aria-pressed="true" aria-label="In the garage"><img src="assets/images/hero/03-garage-reveal-portrait.webp" alt="" loading="lazy" width="900" height="1350"></button>
+            <button type="button" aria-pressed="false" aria-label="Grille and headlamp"><img src="assets/images/details/04-chrome-600.webp" alt="" loading="lazy" width="600" height="1014"></button>
+            <button type="button" aria-pressed="false" aria-label="The double chevron"><img src="assets/images/details/grille.webp" alt="" loading="lazy" width="540" height="400"></button>
+            <button type="button" aria-pressed="false" aria-label="Low and long"><img src="assets/images/details/profile.webp" alt="" loading="lazy" width="1024" height="580"></button>
+            <button type="button" aria-pressed="false" aria-label="On the road"><img src="assets/images/experience/07-vineyard-640.webp" alt="" loading="lazy" width="640" height="960"></button>
+          </div>
+        </div>
+
+        <div class="collection__info">
+          <div class="collection__history" data-reveal>
+            <h3 class="kicker">History</h3>
+            <p>Introduced in 1934, the Traction Avant was among the first mass-produced cars to combine front-wheel drive with a self-supporting steel body. Without a separate chassis it could sit remarkably low — and its road-holding earned it a legendary reputation.</p>
+            <p>Production continued until 1957. Today the black 11 CV remains one of the most recognisable silhouettes of pre- and post-war Europe.</p>
+          </div>
+          <dl class="specs" data-reveal>
+            <div><dt>Production</dt><dd>1934 – 1957</dd></div>
+            <div><dt>Layout</dt><dd>Front engine, front-wheel drive</dd></div>
+            <div><dt>Body</dt><dd>Self-supporting steel monocoque</dd></div>
+            <div><dt>Engine (11 CV)</dt><dd>1,911 cc inline four</dd></div>
+            <div><dt>Gearbox</dt><dd>3-speed manual</dd></div>
+            <div><dt>Suspension</dt><dd>Torsion bars</dd></div>
+            <p class="specs__note">Typical values; details vary by model year and version.</p>
+          </dl>
         </div>
       </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 Gentleman's Garage. All rights reserved.</p>
+    </section>
+
+    <!-- ============ HERITAGE MEETS INTELLIGENCE ============ -->
+    <section class="section intel" id="intelligence" aria-labelledby="intel-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow" data-reveal><span>03</span>Heritage Meets Intelligence</p>
+          <h2 class="display" id="intel-title" data-split>The hand remembers. <em>The machine records.</em></h2>
+          <p class="lead lead--narrow" data-reveal>Modern technology serves the car — never the other way round. These are the tools we are developing to understand, preserve and share a classic automobile's history.</p>
+        </header>
+
+        <div class="intel__layout">
+          <div class="intel__visual">
+            <figure class="intel__figure" data-intel-figure data-active="1">
+              <img src="assets/images/technology/06-digital-twin.webp" srcset="assets/images/technology/06-digital-twin-720.webp 720w, assets/images/technology/06-digital-twin.webp 1016w" sizes="(min-width: 960px) 46vw, 100vw" width="1016" height="934" alt="A black Traction Avant visualised as it is being assembled from digital blocks — a concept image of a digital twin." loading="lazy" decoding="async">
+              <svg class="intel__overlay" viewBox="0 0 1016 934" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g class="ov ov--1">
+                  <path d="M760 330 L880 210 L990 210"/><circle cx="760" cy="330" r="7"/><circle cx="760" cy="330" r="22" class="ring"/>
+                  <text x="990" y="196" text-anchor="end">PANEL 04 · SURFACE SCAN</text>
+                </g>
+                <g class="ov ov--2">
+                  <rect x="568" y="460" width="196" height="50" rx="2"/>
+                  <path d="M666 510 L666 600 L900 600"/>
+                  <text x="900" y="586" text-anchor="end">RECORD · PROVENANCE</text>
+                </g>
+                <g class="ov ov--3">
+                  <circle cx="420" cy="290" r="30" class="ring"/><circle cx="715" cy="262" r="30" class="ring"/>
+                  <path d="M420 290 L300 170 L150 170"/>
+                  <text x="150" y="156">LAMP CIRCUIT · CHECK</text>
+                </g>
+                <g class="ov ov--4">
+                  <path class="frame" d="M0 120 H1016 M0 760 H1016 M120 0 V934 M900 0 V934"/>
+                  <rect x="-4" y="0" width="1024" height="2" class="scan"/>
+                  <text x="130" y="112">DIGITAL TWIN · 1:1</text>
+                </g>
+                <g class="ov ov--5">
+                  <path d="M350 160 L350 60 L560 60"/><circle cx="350" cy="160" r="7"/>
+                  <text x="370" y="48">CHAPTER · 1934 →</text>
+                </g>
+              </svg>
+              <figcaption>Concept visualisation</figcaption>
+            </figure>
+          </div>
+
+          <ol class="intel__steps">
+            <li class="intel__step is-active" data-step="1">
+              <span class="intel__no">01</span>
+              <div>
+                <h3>AI-assisted restoration</h3>
+                <p>Image analysis helps compare surfaces, paint and panel shapes with historical references before a craftsman sets to work.</p>
+                <span class="badge">Concept</span>
+              </div>
+            </li>
+            <li class="intel__step" data-step="2">
+              <span class="intel__no">02</span>
+              <div>
+                <h3>Digital vehicle documentation</h3>
+                <p>A structured record of every intervention, document and photograph — the car's biography, kept safe and searchable.</p>
+                <span class="badge">Concept</span>
+              </div>
+            </li>
+            <li class="intel__step" data-step="3">
+              <span class="intel__no">03</span>
+              <div>
+                <h3>Intelligent diagnostics</h3>
+                <p>Patterns in sound, temperature and electrics could reveal early signs of wear long before they become a problem.</p>
+                <span class="badge">Concept</span>
+              </div>
+            </li>
+            <li class="intel__step" data-step="4">
+              <span class="intel__no">04</span>
+              <div>
+                <h3>Digital twins</h3>
+                <p>A precise virtual counterpart of the car to plan restorations, simulate changes and preserve its exact form for future generations.</p>
+                <span class="badge badge--vision">Vision</span>
+              </div>
+            </li>
+            <li class="intel__step" data-step="5">
+              <span class="intel__no">05</span>
+              <div>
+                <h3>AI-powered storytelling</h3>
+                <p>From archive material and owner accounts, each car's history is told as a story — for owners, guests and the Journal.</p>
+                <span class="badge">Concept</span>
+              </div>
+            </li>
+          </ol>
+        </div>
+        <p class="intel__note">Features marked <em>Concept</em> or <em>Vision</em> are in planning and not yet available.</p>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCES ============ -->
+    <section class="experiences" id="experiences" aria-labelledby="exp-title">
+      <div class="exp-intro">
+        <div class="exp-intro__sticky">
+          <p class="exp-intro__pre" aria-hidden="true">Leave the garage behind.</p>
+          <div class="exp-intro__window">
+            <img src="assets/images/experience/07-vineyard.webp" srcset="assets/images/experience/07-vineyard-640.webp 640w, assets/images/experience/07-vineyard.webp 1024w" sizes="100vw" width="1024" height="1536" alt="A black classic car on a gravel road through Mediterranean vineyards at sunset." loading="lazy" decoding="async">
+          </div>
+          <div class="exp-intro__text">
+            <p class="eyebrow eyebrow--light"><span>04</span>Experiences</p>
+            <h2 class="display display--light" id="exp-title">Where the road <em>meets the vine.</em></h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-track-wrap">
+        <div class="exp-track" data-exp-track>
+          <article class="exp-panel exp-panel--lead">
+            <p class="lead lead--light">From the scent of oil and lacquer to the warmth of a late-summer vineyard — curated days for a small circle of guests.</p>
+            <p class="exp-hint" aria-hidden="true">Scroll <span>→</span></p>
+          </article>
+
+          <article class="exp-panel">
+            <figure class="exp-panel__media">
+              <img src="assets/images/experience/07-vineyard-640.webp" srcset="assets/images/experience/07-vineyard-640.webp 640w, assets/images/experience/07-vineyard.webp 1024w" sizes="(min-width: 960px) 34vw, 82vw" width="640" height="960" alt="Classic car on a vineyard road at sunset." loading="lazy" decoding="async">
+            </figure>
+            <div class="exp-panel__body">
+              <span class="exp-panel__no">I</span>
+              <h3>Classic Car Experiences</h3>
+              <p>Take the wheel of a pre-war icon — or be chauffeured — on quiet roads chosen for their curves and views.</p>
+            </div>
+          </article>
+
+          <article class="exp-panel exp-panel--wide">
+            <figure class="exp-panel__media">
+              <video class="exp-video" muted loop playsinline preload="none" poster="assets/images/experience/vineyard-tour-poster.webp" aria-label="Short film: a classic car on a vineyard road, with a bottle of wine and a glass.">
+                <source src="assets/video/vineyard-tour.mp4" type="video/mp4">
+              </video>
+            </figure>
+            <div class="exp-panel__body">
+              <span class="exp-panel__no">II</span>
+              <h3>Exclusive Vineyard Tours</h3>
+              <p>Drives through the finest estates, with cellar visits along the way. Our <em>Scan &amp; Watch</em> films let guests revisit each tour by QR code.</p>
+            </div>
+          </article>
+
+          <article class="exp-panel exp-panel--wide">
+            <figure class="exp-panel__media">
+              <img src="assets/images/experience/10-wine-tasting-640.webp" srcset="assets/images/experience/10-wine-tasting-640.webp 640w, assets/images/experience/10-wine-tasting.webp 1536w" sizes="(min-width: 960px) 50vw, 82vw" width="1536" height="1024" alt="A couple tasting red wine by candlelight while a vineyard film plays." loading="lazy" decoding="async">
+            </figure>
+            <div class="exp-panel__body">
+              <span class="exp-panel__no">III</span>
+              <h3>Wine Tastings</h3>
+              <p>Guided tastings with winemakers — at the estate, in the garage, or at home with a digital tour for two.</p>
+            </div>
+          </article>
+
+          <article class="exp-panel exp-panel--wide">
+            <figure class="exp-panel__media">
+              <img src="assets/images/experience/08-automotive-event-640.webp" srcset="assets/images/experience/08-automotive-event-640.webp 640w, assets/images/experience/08-automotive-event.webp 1536w" sizes="(min-width: 960px) 50vw, 82vw" width="1536" height="1024" alt="Guests with wine glasses gathered around a black classic car at a vineyard terrace." loading="lazy" decoding="async">
+            </figure>
+            <div class="exp-panel__body">
+              <span class="exp-panel__no">IV</span>
+              <h3>Automotive Events</h3>
+              <p>Private gatherings, evening drives and garage soirées — for collectors, friends and companies.</p>
+            </div>
+          </article>
+
+          <article class="exp-panel exp-panel--wide">
+            <figure class="exp-panel__media">
+              <img src="assets/images/experience/09-trunk-cellar-640.webp" srcset="assets/images/experience/09-trunk-cellar-640.webp 640w, assets/images/experience/09-trunk-cellar.webp 1536w" sizes="(min-width: 960px) 50vw, 82vw" width="1536" height="1024" alt="A wooden wine case with a bottle and glasses, lit by candles." loading="lazy" decoding="async">
+            </figure>
+            <div class="exp-panel__body">
+              <span class="exp-panel__no">V</span>
+              <h3>Trunk Cellar <span class="badge badge--inline">Concept</span></h3>
+              <p>A classic car's boot turned into a travelling wine cellar — for tastings wherever the road comes to rest.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JOURNAL ============ -->
+    <section class="section journal" id="journal" data-nav-light aria-labelledby="journal-title">
+      <div class="wrap">
+        <header class="journal__mast">
+          <p class="eyebrow" data-reveal><span>05</span>The Journal</p>
+          <h2 class="display" id="journal-title" data-split>Notes from <em>the garage.</em></h2>
+          <p class="journal__issue" data-reveal>Issue Nº 01 — in preparation</p>
+        </header>
+
+        <div class="journal__grid">
+          <article class="story story--feature" data-reveal>
+            <figure class="story__media"><img src="assets/images/details/profile.webp" width="1024" height="580" alt="The Traction Avant in three-quarter view." loading="lazy" decoding="async" data-parallax="-5"></figure>
+            <div class="story__body">
+              <p class="story__tag">Automotive heritage</p>
+              <h3>1934: the year a car learned to sit low</h3>
+              <p>How front-wheel drive and a body without chassis changed the shape of the everyday automobile.</p>
+              <span class="story__status">Forthcoming</span>
+            </div>
+          </article>
+
+          <article class="story" data-reveal>
+            <figure class="story__media"><img src="assets/images/details/04-chrome-600.webp" width="600" height="1014" alt="Chrome grille detail." loading="lazy" decoding="async"></figure>
+            <div class="story__body">
+              <p class="story__tag">Restoration stories</p>
+              <h3>Reading the patina</h3>
+              <span class="story__status">Forthcoming</span>
+            </div>
+          </article>
+
+          <article class="story" data-reveal>
+            <figure class="story__media"><img src="assets/images/technology/06-digital-twin-720.webp" width="720" height="662" alt="Concept image of a digital twin." loading="lazy" decoding="async"></figure>
+            <div class="story__body">
+              <p class="story__tag">Artificial intelligence</p>
+              <h3>Can a machine understand a ninety-year-old car?</h3>
+              <span class="story__status">Forthcoming</span>
+            </div>
+          </article>
+
+          <article class="story" data-reveal>
+            <figure class="story__media"><img src="assets/images/experience/08-automotive-event-640.webp" width="640" height="427" alt="An evening event at a vineyard." loading="lazy" decoding="async"></figure>
+            <div class="story__body">
+              <p class="story__tag">Behind the scenes</p>
+              <h3>An evening among the vines</h3>
+              <span class="story__status">Forthcoming</span>
+            </div>
+          </article>
+
+          <article class="story" data-reveal>
+            <figure class="story__media"><img src="assets/images/experience/07-vineyard-640.webp" width="640" height="960" alt="A classic car on a vineyard road." loading="lazy" decoding="async"></figure>
+            <div class="story__body">
+              <p class="story__tag">Road trips</p>
+              <h3>Through the vines in second gear</h3>
+              <span class="story__status">Forthcoming</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact__grid">
+        <div class="contact__intro">
+          <p class="eyebrow eyebrow--light" data-reveal><span>06</span>Contact</p>
+          <h2 class="display display--light" id="contact-title" data-split>Some things are best experienced <em>in person.</em></h2>
+          <p class="lead lead--light" data-reveal>Visits are by appointment only. Tell us what you have in mind — a drive, a tasting, an event or a car — and we will get back to you personally.</p>
+
+          <div class="booking-teaser" id="booking-section" hidden>
+            <p>Reservations are open for selected dates.</p>
+            <a class="btn btn--gold" href="pages/booking.html">Book now</a>
+          </div>
+        </div>
+
+        <form class="form" id="contact-form" data-reveal novalidate>
+          <div class="field">
+            <input id="f-name" name="name" type="text" autocomplete="name" required placeholder=" ">
+            <label for="f-name">Name</label>
+          </div>
+          <div class="field">
+            <input id="f-email" name="email" type="email" autocomplete="email" required placeholder=" ">
+            <label for="f-email">Email</label>
+          </div>
+          <div class="field field--select">
+            <select id="f-interest" name="interest">
+              <option>Classic Car Experience</option>
+              <option>Vineyard Tour</option>
+              <option>Wine Tasting</option>
+              <option>Automotive Event</option>
+              <option>Restoration enquiry</option>
+              <option>Other</option>
+            </select>
+            <label for="f-interest">Interest</label>
+          </div>
+          <div class="field">
+            <textarea id="f-message" name="message" rows="4" placeholder=" "></textarea>
+            <label for="f-message">Message</label>
+          </div>
+          <button class="btn btn--gold btn--block" type="submit"><span>Send enquiry</span></button>
+          <p class="form__status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="site-footer__top">
+        <a class="site-footer__brand" href="#top" aria-label="Back to top">
+          <svg aria-hidden="true"><use href="#monogram"/></svg>
+          <span>Gentleman's Garage</span>
+        </a>
+        <p class="site-footer__claim">Where Heritage Meets Intelligence.</p>
+      </div>
+      <div class="site-footer__cols">
+        <nav aria-label="Footer — sections">
+          <h2>Explore</h2>
+          <a href="#garage">The Garage</a>
+          <a href="#collection">Collection</a>
+          <a href="#intelligence">Intelligence</a>
+          <a href="#experiences">Experiences</a>
+          <a href="#journal">Journal</a>
+        </nav>
+        <nav aria-label="Footer — pages">
+          <h2>Pages</h2>
+          <a href="pages/about.html">About</a>
+          <a href="pages/services.html">Services</a>
+          <a href="pages/gallery.html">Gallery</a>
+          <a href="pages/contact.html">Contact</a>
+        </nav>
+        <div>
+          <h2>Visits</h2>
+          <p>By appointment only.</p>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <p>&copy; 2026 Gentleman's Garage. All rights reserved.</p>
+        <p>Images are AI-generated visualisations.</p>
+      </div>
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/home.js" defer></script>
 </body>
 </html>
