@@ -102,6 +102,35 @@
 
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
+
+  /* ---------- Lenis: the single smooth-scroll engine (desktop, fine pointer) ---------- */
+  let lenis = null;
+  if (window.Lenis && window.matchMedia('(pointer: fine)').matches) {
+    lenis = new window.Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true
+    });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+    window.GG = window.GG || {};
+    window.GG.lenis = lenis;
+    // In-page links glide with Lenis and stop below the fixed navigation
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('skip-link') || e.defaultPrevented) return;
+      const id = a.getAttribute('href');
+      if (id.length < 2) return;
+      const el = document.querySelector(id);
+      if (!el) return;
+      e.preventDefault();
+      // scroll-padding-top in the CSS already keeps the target clear of the navigation
+      lenis.scrollTo(id === '#top' ? 0 : el);
+      history.pushState(null, '', id);
+    });
+    window.addEventListener('load', () => lenis.resize());
+  }
   const isSmall = () => window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 
   /* ---------- Split hero headline into letters ---------- */
@@ -289,7 +318,7 @@
     });
     gallery.goTo = (i) => {
       const y = trigger.start + (trigger.end - trigger.start) * (i / (n - 1));
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      if (lenis) lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: 'smooth' });
     };
     ScrollTrigger.refresh();
     return () => { gallery.classList.remove('is-pinned'); delete gallery.goTo; };
@@ -322,8 +351,36 @@
     tl.to('.exp-intro__pre', { opacity: 0, y: -30, duration: 2 }, 0.6)
       .fromTo(win, { clipPath: 'circle(0% at 50% 52%)' }, { clipPath: 'circle(76% at 50% 52%)', duration: 6, ease: 'power2.inOut' }, 1.6)
       .fromTo(q('img', win), { scale: 1.25 }, { scale: 1, duration: 7 }, 0.5)
+      .fromTo('.exp-intro__mist', { opacity: 0 }, { opacity: 0.8, duration: 2 }, 1.6)
+      .to('.exp-intro__mist', { opacity: 0.15, duration: 3.5 }, 4)
       .to('.exp-intro__text', { opacity: 1, duration: 2 }, 5.5)
       .fromTo('.exp-intro__text .display', { y: 40 }, { y: 0, duration: 2.5, ease: 'power2.out' }, 5.5);
+  }
+
+  /* ---------- Vineyard morning mist (Vanta.js fog) ----------
+     One job: haze over the vines that lifts as the view opens. Desktop only;
+     libraries load lazily near the section; the effect is destroyed offscreen. */
+  const mist = q('.exp-intro__mist');
+  const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } })();
+  if (mist && webgl && window.matchMedia('(min-width: 901px) and (pointer: fine)').matches) {
+    let effect = null, loading = null;
+    const load = (src) => new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+    const libs = () => loading || (loading = load('assets/vendor/three.r134.min.js').then(() => load('assets/vendor/vanta.fog.min.js')));
+    const startMist = () => libs().then(() => {
+      if (effect || !window.VANTA || !window.VANTA.FOG) return;
+      effect = window.VANTA.FOG({
+        el: mist, THREE: window.THREE,
+        mouseControls: false, touchControls: false, gyroControls: false,
+        highlightColor: 0xe9d3a8, midtoneColor: 0xa9784f, lowlightColor: 0x3b2024, baseColor: 0x000000,
+        blurFactor: 0.62, speed: 0.5, zoom: 0.7
+      });
+      if (effect && effect.renderer) effect.renderer.setPixelRatio(1);
+    }).catch(() => { /* no mist: the photo stays as it is */ });
+    const stopMist = () => { if (effect) { effect.destroy(); effect = null; } };
+    new IntersectionObserver(([e]) => (e.isIntersecting ? startMist() : stopMist()), { rootMargin: '300px 0px' })
+      .observe(q('.exp-intro'));
   }
 
   /* ---------- Experiences: horizontal gallery (desktop) ---------- */

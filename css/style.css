@@ -788,3 +788,15 @@ ol, ul { padding: 0; list-style: none; }
   .brand__word { font-size: 1.05rem; }
   .sound-toggle { padding: .6rem .4rem; }
 }
+
+
+/* ---------- Lenis smooth scroll (desktop) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- Vineyard morning mist (Vanta fog, desktop only) ---------- */
+.exp-intro__mist { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.exp-intro__mist canvas { width: 100% !important; height: 100% !important; }
