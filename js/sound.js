@@ -24,7 +24,7 @@
   const smallSpeaker = window.matchMedia('(pointer: coarse)').matches;
   const LIFT = smallSpeaker ? 2 : 1;
 
-  const VOLUME = 0.5;                  // overall level — change this one number to taste
+  const VOLUME = 0.6;                  // overall level — change this one number to taste
   const TEMPO = 76;                    // bpm, 4/4, laid back and swung
   const BEAT = 60 / TEMPO;
   const SWING = BEAT * 0.66;
@@ -118,11 +118,11 @@
 
     // Gentle glue, then a soft ceiling — nothing pumps
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -20; comp.ratio.value = 1.8; comp.knee.value = 20;
+    comp.threshold.value = -28; comp.ratio.value = 2.5; comp.knee.value = 20;
     comp.attack.value = 0.03; comp.release.value = 0.4;
     // Warm overall tone: no brightness above ~4.5 kHz
     const tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4500; tone.Q.value = 0.5;
-    const makeup = ctx.createGain(); makeup.gain.value = (smallSpeaker ? 1.5 : 1.0) * VOLUME;
+    const makeup = ctx.createGain(); makeup.gain.value = (smallSpeaker ? 2.6 : 1.9) * VOLUME;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -6; limiter.knee.value = 0; limiter.ratio.value = 20;
     limiter.attack.value = 0.003; limiter.release.value = 0.2;
@@ -158,7 +158,7 @@
 
   // Mellow electric piano: two-operator FM with a low index — round, no bell
   const piano = (t, f, vel, len = 2.4, bus = pianoBus) => {
-    const out = ctx.createGain(); env(out, t, 0.025, 0.045 * vel, 0, len);
+    const out = ctx.createGain(); env(out, t, 0.025, 0.06 * vel, 0, len);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.3;
     out.connect(lp).connect(bus);
     const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = f;
