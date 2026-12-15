@@ -4,10 +4,10 @@
    All music is original and generated live.
 
    Dramaturgy (follows the hero)
-   - Darkness:   room tone, faint record crackle, slow warm chords
+   - Darkness:   slow, warm chords (pure tones, no noise anywhere in the mix)
    - Headlamps:  the playing chord slowly blooms open over ~4 s with an airy
-                 swell and an unhurried bell line; then, on the next downbeat,
-                 a pizzicato bass fades in, brushes and ride join two bars later
+                 shimmer and an unhurried bell line; then, on the next downbeat,
+                 a pizzicato bass fades in and a soft electric piano joins two bars later
    - Scrolling back above the headlamps fades the groove out again
    - Vineyard:   chords open up and brighten, the groove becomes lighter
    ===================================================================== */
@@ -40,7 +40,7 @@
 
   let unlockEl = null;
   let ctx = null, master = null, verb = null, on = false, built = false, raf = 0;
-  let padBus = null, padLP = null, grooveBus = null, bassBus = null, drumBus = null, roomGain = null, crackleGain = null, whiteBuf = null;
+  let padBus = null, padLP = null, grooveBus = null, bassBus = null, drumBus = null;
   let lit = false, nextBeatTime = 0, beatIndex = 0, lastIgnite = -10;
   let lastY = window.scrollY, lastT = performance.now(), velocity = 0;
 
@@ -74,31 +74,17 @@
   };
 
   /* ---------- helpers ---------- */
-  const noiseBuffer = (seconds, type) => {
-    const len = Math.floor(ctx.sampleRate * seconds);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) {
-      const w = Math.random() * 2 - 1;
-      if (type === 'brown') { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
-      else if (type === 'crackle') { d[i] = Math.random() < 0.00035 ? (Math.random() * 2 - 1) * (0.4 + Math.random() * 0.6) : w * 0.004; }
-      else d[i] = w;
-    }
-    return buf;
-  };
-  const loopNoise = (type, seconds = 4) => {
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuffer(seconds, type);
-    src.loop = true;
-    return src;
-  };
   const reverb = (seconds = 3.4, decay = 2.4) => {
     const len = Math.floor(ctx.sampleRate * seconds);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      // Dark, smooth tail: low-passed impulse so the reverb never hisses
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        lp += 0.18 * ((Math.random() * 2 - 1) - lp);
+        d[i] = lp * 2.2 * Math.pow(1 - i / len, decay);
+      }
     }
     const c = ctx.createConvolver();
     c.buffer = ir;
@@ -120,13 +106,12 @@
   /* ---------- graph ---------- */
   const build = () => {
     ctx = new AC();
-    whiteBuf = noiseBuffer(2, 'white');
     master = ctx.createGain();
     master.gain.value = 0;
 
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -20; comp.ratio.value = 3.5; comp.knee.value = 12;
-    const makeup = ctx.createGain(); makeup.gain.value = smallSpeaker ? 2.0 : 1.4;
+    comp.threshold.value = -18; comp.ratio.value = 2; comp.knee.value = 18;
+    const makeup = ctx.createGain(); makeup.gain.value = smallSpeaker ? 1.7 : 1.2;
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20;
     limiter.attack.value = 0.002; limiter.release.value = 0.15;
@@ -145,23 +130,9 @@
     const verbGain = ctx.createGain(); verbGain.gain.value = 0.55;
     verb.connect(verbGain).connect(master);
 
-    // Room tone
-    const room = loopNoise('brown', 6);
-    const roomLP = ctx.createBiquadFilter(); roomLP.type = 'lowpass'; roomLP.frequency.value = smallSpeaker ? 900 : 520;
-    roomGain = ctx.createGain(); roomGain.gain.value = 0.06;
-    room.connect(roomLP).connect(roomGain).connect(master);
-    room.start();
-
-    // Record crackle
-    const crackle = loopNoise('crackle', 7);
-    const crBP = ctx.createBiquadFilter(); crBP.type = 'bandpass'; crBP.frequency.value = 2600; crBP.Q.value = 0.7;
-    crackleGain = ctx.createGain(); crackleGain.gain.value = 0.18;
-    crackle.connect(crBP).connect(crackleGain).connect(master);
-    crackle.start();
-
     // Chords
     padBus = ctx.createGain(); padBus.gain.value = 0.15;
-    padLP = ctx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1200; padLP.Q.value = 0.4;
+    padLP = ctx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1600; padLP.Q.value = 0.4;
     const trem = ctx.createGain();
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
     const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.1;
@@ -195,9 +166,9 @@
       g.connect(padBus);
       [-4, 4].forEach((cents, k) => {
         const o = ctx.createOscillator();
-        o.type = k ? 'triangle' : 'sine';
+        o.type = 'sine';
         o.frequency.value = f * LIFT;
-        o.detune.value = cents;
+        o.detune.value = cents * 0.75;
         o.connect(g); o.start(t); o.stop(t + len + 4.7);
       });
     });
@@ -217,12 +188,17 @@
     });
   };
 
-  const noiseHit = (t, { type = 'bandpass', freq = 4000, q = 0.8, attack = 0.005, hold = 0, release = 0.1, level = 0.1 }) => {
-    const src = ctx.createBufferSource(); src.buffer = whiteBuf;
-    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
-    const g = ctx.createGain(); env(g, t, attack, level, hold, release);
-    src.connect(f).connect(g).connect(drumBus);
-    src.start(t, Math.random() * 1.5); src.stop(t + attack + hold + release + 0.05);
+  // Soft electric piano (two-operator FM, tone mellows as the note decays)
+  const keys = (t, f, vel) => {
+    const out = ctx.createGain(); env(out, t, 0.006, 0.06 * vel, 0, 1.8);
+    out.connect(drumBus);
+    const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = f;
+    const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = f;
+    const idx = ctx.createGain();
+    idx.gain.setValueAtTime(f * 1.1, t); idx.gain.exponentialRampToValueAtTime(f * 0.05, t + 0.8);
+    mod.connect(idx).connect(car.frequency);
+    car.connect(out);
+    car.start(t); mod.start(t); car.stop(t + 2); mod.stop(t + 2);
   };
 
   // The headlamps: a slow bloom on the chord that is playing, with a soft bell line.
@@ -230,15 +206,6 @@
   const currentChord = () => CHORDS[Math.floor(Math.floor(beatIndex / 4) / BARS_PER_CHORD) % CHORDS.length];
   const ignite = (t) => {
     const chord = currentChord();
-
-    // 1. airy swell: softly filtered noise, rising over 3.5 s, very quiet
-    const src = ctx.createBufferSource(); src.buffer = whiteBuf; src.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
-    bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(2400, t + 3.5);
-    const sg = ctx.createGain();
-    sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.035, t + 3.2); sg.gain.exponentialRampToValueAtTime(0.0001, t + 6);
-    src.connect(bp).connect(sg); sg.connect(verb);
-    src.start(t); src.stop(t + 6.2);
 
     // 2. bloom: the current chord an octave up, warm triangles, filter opening slowly
     const bloomLP = ctx.createBiquadFilter(); bloomLP.type = 'lowpass'; bloomLP.Q.value = 0.5;
@@ -252,8 +219,8 @@
     bloomLP.connect(bg); bg.connect(master); bg.connect(verb);
     chord.notes.forEach((f) => {
       [-6, 6].forEach((c) => {
-        const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * 2 * LIFT; o.detune.value = c;
-        const a = ctx.createGain(); a.gain.value = 0.05;
+        const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * 2 * LIFT; o.detune.value = c * 0.6;
+        const a = ctx.createGain(); a.gain.value = 0.07;
         o.connect(a).connect(bloomLP); o.start(t); o.stop(t + 14.2);
       });
     });
@@ -309,12 +276,11 @@
       BASS_BAR.forEach(([b, ratio]) => {
         if (b === beatInBar) pluck(nextBeatTime, chord.root * ratio, b === 0 ? 1 : 0.8);
       });
+      // Electric piano comping: chord tones on beat 2 and on the swung "and" of 3
       const swing = BEAT * 0.62;
-      if (beatInBar === 1 || beatInBar === 3) {
-        noiseHit(nextBeatTime, { freq: 3000, q: 0.5, attack: 0.05, hold: 0.05, release: 0.28, level: 0.055 });
-        noiseHit(nextBeatTime + swing, { type: 'highpass', freq: 7000, attack: 0.004, release: 0.1, level: 0.028 });
-      }
-      noiseHit(nextBeatTime, { type: 'highpass', freq: 7500, attack: 0.004, release: 0.18, level: beatInBar % 2 ? 0.036 : 0.026 });
+      const voicing = chord.notes.slice(1, 4).map((f) => f * LIFT);
+      if (beatInBar === 1) voicing.forEach((f, i) => keys(nextBeatTime + i * 0.012, f, 0.9));
+      if (beatInBar === 2 && bar % 2 === 1) voicing.slice(1).forEach((f, i) => keys(nextBeatTime + swing + i * 0.012, f, 0.6));
 
       nextBeatTime += BEAT;
       beatIndex++;
@@ -366,8 +332,6 @@
     grooveBus.gain.setTargetAtTime(1 - vineyard * 0.45, t, 2);
     padLP.frequency.setTargetAtTime((smallSpeaker ? 1700 : 1100) + vineyard * 1500 + Math.min(400, velocity * 200), t, 1.5);
     padBus.gain.setTargetAtTime(0.15 + vineyard * 0.05, t, 2);
-    roomGain.gain.setTargetAtTime(0.06 * (1 - vineyard * 0.7) * (lit ? 0.6 : 1), t, 3);
-    crackleGain.gain.setTargetAtTime(lit ? 0.12 : 0.18, t, 3);
   };
 
   /* ---------- on / off ---------- */
