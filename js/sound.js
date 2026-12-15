@@ -5,9 +5,9 @@
 
    Dramaturgy (follows the hero)
    - Darkness:   room tone, faint record crackle, slow warm chords
-   - Headlamps:  a musical "ignition" — rising swell, an opening chord bloom
-                 and a bell arpeggio — then a soft lounge groove begins
-                 (upright-bass pizzicato, brushes, ride)
+   - Headlamps:  the playing chord slowly blooms open over ~4 s with an airy
+                 swell and an unhurried bell line; then, on the next downbeat,
+                 a pizzicato bass fades in, brushes and ride join two bars later
    - Scrolling back above the headlamps fades the groove out again
    - Vineyard:   chords open up and brighten, the groove becomes lighter
    ===================================================================== */
@@ -40,7 +40,7 @@
 
   let unlockEl = null;
   let ctx = null, master = null, verb = null, on = false, built = false, raf = 0;
-  let padBus = null, padLP = null, grooveBus = null, roomGain = null, crackleGain = null, whiteBuf = null;
+  let padBus = null, padLP = null, grooveBus = null, bassBus = null, drumBus = null, roomGain = null, crackleGain = null, whiteBuf = null;
   let lit = false, nextBeatTime = 0, beatIndex = 0, lastIgnite = -10;
   let lastY = window.scrollY, lastT = performance.now(), velocity = 0;
 
@@ -170,8 +170,10 @@
     trem.connect(master); trem.connect(verb);
 
     // Groove bus (bass, brushes, ride) — silent until the headlamps light up
-    grooveBus = ctx.createGain(); grooveBus.gain.value = 0;
+    grooveBus = ctx.createGain(); grooveBus.gain.value = 1;
     grooveBus.connect(master);
+    bassBus = ctx.createGain(); bassBus.gain.value = 0; bassBus.connect(grooveBus);
+    drumBus = ctx.createGain(); drumBus.gain.value = 0; drumBus.connect(grooveBus);
     const gSend = ctx.createGain(); gSend.gain.value = 0.18;
     grooveBus.connect(gSend).connect(verb);
 
@@ -185,27 +187,28 @@
     chord.notes.forEach((f, i) => {
       const g = ctx.createGain();
       const peak = 0.16 / (1 + i * 0.25);
+      // long overlap with the next chord, so changes never leave a gap
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(peak, t + 2.6);
-      g.gain.setValueAtTime(peak, t + len - 1);
-      g.gain.linearRampToValueAtTime(0, t + len + 2.5);
+      g.gain.linearRampToValueAtTime(peak, t + 3);
+      g.gain.setValueAtTime(peak, t + len + 1);
+      g.gain.linearRampToValueAtTime(0, t + len + 4.5);
       g.connect(padBus);
       [-4, 4].forEach((cents, k) => {
         const o = ctx.createOscillator();
         o.type = k ? 'triangle' : 'sine';
         o.frequency.value = f * LIFT;
         o.detune.value = cents;
-        o.connect(g); o.start(t); o.stop(t + len + 2.7);
+        o.connect(g); o.start(t); o.stop(t + len + 4.7);
       });
     });
   };
 
   const pluck = (t, f, vel) => {
     // Upright-bass pizzicato: triangle + 2nd partial, filter closing quickly
-    const g = ctx.createGain(); env(g, t, 0.008, 0.5 * vel, 0.02, 0.7);
+    const g = ctx.createGain(); env(g, t, 0.015, 0.42 * vel, 0.02, 0.8);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
     lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(260 * LIFT, t + 0.35);
-    lp.connect(g).connect(grooveBus);
+    lp.connect(g).connect(bassBus);
     const f0 = f * LIFT;
     [[f0, 'triangle', 1], [f0 * 2, 'sine', 0.35]].forEach(([fr, type, amp]) => {
       const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr;
@@ -218,47 +221,79 @@
     const src = ctx.createBufferSource(); src.buffer = whiteBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
     const g = ctx.createGain(); env(g, t, attack, level, hold, release);
-    src.connect(f).connect(g).connect(grooveBus);
+    src.connect(f).connect(g).connect(drumBus);
     src.start(t, Math.random() * 1.5); src.stop(t + attack + hold + release + 0.05);
   };
 
-  // The headlamps: swell → chord bloom → bell arpeggio. Returns the moment of the "hit".
+  // The headlamps: a slow bloom on the chord that is playing, with a soft bell line.
+  // No hard attack anywhere — everything swells in over several seconds.
+  const currentChord = () => CHORDS[Math.floor(Math.floor(beatIndex / 4) / BARS_PER_CHORD) % CHORDS.length];
   const ignite = (t) => {
-    const src = ctx.createBufferSource(); src.buffer = whiteBuf; src.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
-    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(5200, t + 1.3);
-    const sg = ctx.createGain();
-    sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.16, t + 1.25); sg.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-    src.connect(bp).connect(sg); sg.connect(master); sg.connect(verb);
-    src.start(t); src.stop(t + 1.7);
+    const chord = currentChord();
 
-    const hit = t + 1.25;
-    const bloomLP = ctx.createBiquadFilter(); bloomLP.type = 'lowpass'; bloomLP.Q.value = 1.2;
-    bloomLP.frequency.setValueAtTime(350, hit); bloomLP.frequency.exponentialRampToValueAtTime(3200, hit + 1.4);
-    bloomLP.frequency.exponentialRampToValueAtTime(900, hit + 5);
+    // 1. airy swell: softly filtered noise, rising over 3.5 s, very quiet
+    const src = ctx.createBufferSource(); src.buffer = whiteBuf; src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(2400, t + 3.5);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.0001, t); sg.gain.exponentialRampToValueAtTime(0.035, t + 3.2); sg.gain.exponentialRampToValueAtTime(0.0001, t + 6);
+    src.connect(bp).connect(sg); sg.connect(verb);
+    src.start(t); src.stop(t + 6.2);
+
+    // 2. bloom: the current chord an octave up, warm triangles, filter opening slowly
+    const bloomLP = ctx.createBiquadFilter(); bloomLP.type = 'lowpass'; bloomLP.Q.value = 0.5;
+    bloomLP.frequency.setValueAtTime(500, t); bloomLP.frequency.exponentialRampToValueAtTime(2600, t + 4.5);
+    bloomLP.frequency.exponentialRampToValueAtTime(1400, t + 12);
     const bg = ctx.createGain();
-    bg.gain.setValueAtTime(0.0001, hit); bg.gain.linearRampToValueAtTime(0.22, hit + 0.5);
-    bg.gain.exponentialRampToValueAtTime(0.0001, hit + 6);
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(0.13, t + 4);
+    bg.gain.setValueAtTime(0.13, t + 6);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + 14);
     bloomLP.connect(bg); bg.connect(master); bg.connect(verb);
-    [146.83, 220.0, 277.18, 329.63, 440.0].forEach((f) => {
-      [-7, 7].forEach((c) => {
-        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * LIFT; o.detune.value = c;
-        const a = ctx.createGain(); a.gain.value = 0.06;
-        o.connect(a).connect(bloomLP); o.start(hit); o.stop(hit + 6.2);
+    chord.notes.forEach((f) => {
+      [-6, 6].forEach((c) => {
+        const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * 2 * LIFT; o.detune.value = c;
+        const a = ctx.createGain(); a.gain.value = 0.05;
+        o.connect(a).connect(bloomLP); o.start(t); o.stop(t + 14.2);
       });
     });
 
-    [587.33, 739.99, 880.0, 1108.73, 1318.51, 1760.0].forEach((f, i) => {
-      const nt = hit + 0.12 + i * 0.11;
-      const g = ctx.createGain(); env(g, nt, 0.004, 0.09 - i * 0.008, 0, 2.2);
+    // 3. bell line, unhurried, rising through the chord as the light reaches full
+    const bells = chord.notes.slice(1).map((f) => f * 4).concat([chord.notes[0] * 8]);
+    bells.forEach((f, i) => {
+      const nt = t + 2.2 + i * 0.32;
+      const g = ctx.createGain(); env(g, nt, 0.03, 0.045 - i * 0.004, 0, 3.2);
       g.connect(master); g.connect(verb);
-      [[1, 1], [2.76, 0.35], [5.4, 0.12]].forEach(([r, amp]) => {
+      [[1, 1], [2.76, 0.25], [5.4, 0.06]].forEach(([r, amp]) => {
         const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * r;
         const a = ctx.createGain(); a.gain.value = amp;
-        o.connect(a).connect(g); o.start(nt); o.stop(nt + 2.4);
+        o.connect(a).connect(g); o.start(nt); o.stop(nt + 3.4);
       });
     });
-    return hit;
+    return t;
+  };
+
+  // Next downbeat at or after time t (so the groove never starts mid-bar)
+  const nextDownbeat = (t) => {
+    let time = nextBeatTime, idx = beatIndex;
+    while (idx % 4 !== 0 || time < t) { time += BEAT; idx++; }
+    return time;
+  };
+
+  const grooveIn = (from) => {
+    const bassStart = nextDownbeat(from + 2.5);
+    const drumStart = bassStart + 4 * BEAT * 2;   // brushes join two bars later
+    [[bassBus, bassStart, 7], [drumBus, drumStart, 9]].forEach(([bus, start, len]) => {
+      const now = ctx.currentTime;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(bus.gain.value, now);
+      bus.gain.linearRampToValueAtTime(bus.gain.value, start);
+      bus.gain.linearRampToValueAtTime(1, start + len);
+    });
+  };
+  const grooveOut = () => {
+    ramp(drumBus.gain, 0, 3);
+    ramp(bassBus.gain, 0, 5);
   };
 
   /* ---------- scheduler (look-ahead) ---------- */
@@ -276,10 +311,10 @@
       });
       const swing = BEAT * 0.62;
       if (beatInBar === 1 || beatInBar === 3) {
-        noiseHit(nextBeatTime, { freq: 3200, q: 0.6, attack: 0.03, hold: 0.04, release: 0.22, level: 0.07 });
-        noiseHit(nextBeatTime + swing, { type: 'highpass', freq: 7000, attack: 0.002, release: 0.09, level: 0.04 });
+        noiseHit(nextBeatTime, { freq: 3000, q: 0.5, attack: 0.05, hold: 0.05, release: 0.28, level: 0.055 });
+        noiseHit(nextBeatTime + swing, { type: 'highpass', freq: 7000, attack: 0.004, release: 0.1, level: 0.028 });
       }
-      noiseHit(nextBeatTime, { type: 'highpass', freq: 7500, attack: 0.002, release: 0.16, level: beatInBar % 2 ? 0.05 : 0.035 });
+      noiseHit(nextBeatTime, { type: 'highpass', freq: 7500, attack: 0.004, release: 0.18, level: beatInBar % 2 ? 0.036 : 0.026 });
 
       nextBeatTime += BEAT;
       beatIndex++;
@@ -319,23 +354,20 @@
     if (!lit && hp >= LIT_ON) {
       lit = true;
       // the musical moment — not repeated if it has just played
-      const start = t - lastIgnite > 6 ? ignite(t + 0.02) : t;
+      if (t - lastIgnite > 10) ignite(t + 0.05);
       lastIgnite = t;
-      grooveBus.gain.cancelScheduledValues(t);
-      grooveBus.gain.setValueAtTime(grooveBus.gain.value, t);
-      grooveBus.gain.linearRampToValueAtTime(0, start);
-      grooveBus.gain.linearRampToValueAtTime(1, start + 2.5);
+      grooveIn(t);
     } else if (lit && hp < LIT_OFF) {
       lit = false;
-      ramp(grooveBus.gain, 0, 2.2);
+      grooveOut();
     }
 
     const vineyard = sectionVisible('.experiences');
-    if (lit && vineyard > 0 && t > lastIgnite + 4) grooveBus.gain.setTargetAtTime(1 - vineyard * 0.45, t, 0.8);
-    padLP.frequency.setTargetAtTime((smallSpeaker ? 1700 : 1100) + vineyard * 1500 + Math.min(600, velocity * 300), t, 0.6);
-    padBus.gain.setTargetAtTime(0.15 + vineyard * 0.05, t, 0.8);
-    roomGain.gain.setTargetAtTime(0.06 * (1 - vineyard * 0.7) * (lit ? 0.6 : 1), t, 0.8);
-    crackleGain.gain.setTargetAtTime(lit ? 0.12 : 0.18, t, 0.8);
+    grooveBus.gain.setTargetAtTime(1 - vineyard * 0.45, t, 2);
+    padLP.frequency.setTargetAtTime((smallSpeaker ? 1700 : 1100) + vineyard * 1500 + Math.min(400, velocity * 200), t, 1.5);
+    padBus.gain.setTargetAtTime(0.15 + vineyard * 0.05, t, 2);
+    roomGain.gain.setTargetAtTime(0.06 * (1 - vineyard * 0.7) * (lit ? 0.6 : 1), t, 3);
+    crackleGain.gain.setTargetAtTime(lit ? 0.12 : 0.18, t, 3);
   };
 
   /* ---------- on / off ---------- */

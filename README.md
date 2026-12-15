@@ -81,9 +81,9 @@ no licences. It is **off by default** and starts only when the visitor taps *Sou
 (nav or hero).
 
 - **Darkness:** room tone, faint record crackle, slow warm chords (Dmaj9 – Gmaj7 – Em9 – A7sus)
-- **Headlamps (≈31 % of the hero):** a musical "ignition" — rising swell, an opening chord
-  bloom and a bell arpeggio — then a soft lounge groove starts at 80 bpm
-  (upright-bass pizzicato, brushes, ride). Scrolling back fades the groove out again.
+- **Headlamps (≈31 % of the hero):** the playing chord slowly blooms open over about 4 s with
+  an airy swell and an unhurried bell line. On the next downbeat a pizzicato bass fades in, and
+  brushes and ride join two bars later (80 bpm). Scrolling back fades the groove out gently.
 - **Vineyard:** chords open up and brighten, the groove gets lighter
 
 On phones the mix is lifted an octave and the bass is filtered, because small speakers
