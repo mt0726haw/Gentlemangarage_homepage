@@ -18,9 +18,11 @@
     const thumbs = qa('.gallery__thumbs button', gallery);
     const counter = q('[data-gallery-current]', gallery);
     let index = 0;
+    gallery.style.setProperty('--gp', (1 / slides.length).toFixed(4));
     const show = (next) => {
       next = (next + slides.length) % slides.length;
       if (next === index) return;
+      gallery.style.setProperty('--gp', ((next + 1) / slides.length).toFixed(4));
       const prev = slides[index];
       prev.classList.remove('is-active');
       prev.classList.add('is-leaving');
@@ -30,12 +32,19 @@
       if (counter) counter.textContent = String(next + 1).padStart(2, '0');
       index = next;
     };
-    q('[data-gallery-prev]', gallery).addEventListener('click', () => show(index - 1));
-    q('[data-gallery-next]', gallery).addEventListener('click', () => show(index + 1));
-    thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
+    // While the showroom is pinned (desktop), buttons scroll to the matching position.
+    const go = (i) => {
+      i = (i + slides.length) % slides.length;
+      if (gallery.goTo) gallery.goTo(i); else show(i);
+    };
+    gallery.show = show;
+    gallery.count = slides.length;
+    q('[data-gallery-prev]', gallery).addEventListener('click', () => go(index - 1));
+    q('[data-gallery-next]', gallery).addEventListener('click', () => go(index + 1));
+    thumbs.forEach((t, i) => t.addEventListener('click', () => go(i)));
     gallery.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
     });
     let startX = null;
     const stageEl = q('.gallery__stage', gallery);
@@ -43,7 +52,7 @@
     stageEl.addEventListener('pointerup', (e) => {
       if (startX === null) return;
       const dx = e.clientX - startX;
-      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
       startX = null;
     });
   }
@@ -133,11 +142,12 @@
     dustQueued = false;
     if (!ctx || !particles.length) return;
     const w = stage.clientWidth, h = stage.clientHeight, p = dustProgress;
+    const portrait = h > w;
     ctx.clearRect(0, 0, w, h);
     for (const pt of particles) {
       const x = ((pt.x + Math.sin(pt.ph + p * 7) * 0.025 + p * 0.06 * pt.v) % 1 + 1) % 1;
       const y = ((pt.y - p * 0.45 * pt.v) % 1 + 1) % 1;
-      const beamCentre = 0.86 - y * 0.55;            // light shafts fall from top right
+      const beamCentre = portrait ? 0.86 - y * 0.55 : 0.34 + y * 0.42; // shafts follow the window light
       const beam = Math.exp(-((x - beamCentre) ** 2) / 0.018);
       const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(pt.ph * 3 + p * 26 * pt.v));
       const a = (0.08 + 0.8 * beam) * twinkle;
@@ -174,7 +184,7 @@
     gsap.set('.hero__crest-text', { opacity: 0 });
     gsap.set('.hero__rule', { scaleX: 0 });
     gsap.set('.hero__sub', { opacity: 0, y: 14 });
-    gsap.set('.hero__detail', { opacity: 0, scale: 1.18 });
+    gsap.set('.hero__inside', { opacity: 0, scale: 1.35 });
 
     setupDust();
 
@@ -231,15 +241,57 @@
     // Phase 5 (75–100): camera pushes into the grille, headline leaves, detail takes over
     tl.to('.hero__title', { opacity: 0, y: -40, duration: 7, ease: 'power1.in' }, 75)
       .to('.hero__shade', { opacity: 0, duration: 8 }, 77)
-      .to(plate, { scale: small ? 2.2 : 2.8, duration: 21, ease: 'power2.in' }, 76)
+      .to(plate, { scale: small ? 2.4 : 3.4, duration: 14, ease: 'power2.in' }, 76)
       .to(camera, { xPercent: 0, duration: 12 }, 76)
       .to('.hero__beams', { opacity: 0, duration: 10 }, 80)
       .to(canvas, { opacity: 0, duration: 10 }, 86)
-      .to('.hero__caption', { opacity: 1, duration: 5 }, 84)
-      .to('.hero__detail', { opacity: 1, scale: 1, duration: 12, ease: 'power2.out' }, 87)
+      .to('.hero__caption', { opacity: 1, duration: 5 }, 88)
+      .to('.hero__inside', { opacity: 1, duration: 7, ease: 'power1.inOut' }, 86)
+      .to('.hero__inside', { scale: 1, duration: 13, ease: 'power2.out' }, 86)
       .to({}, { duration: 1 }, 99);
 
     return () => { gsap.set('.hero__intro', { clearProps: 'all' }); };
+  });
+
+  /* ---------- Statement: inside the car, type sliding across ---------- */
+  if (q('.statement')) {
+    const st = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: '.statement', start: 'top top', end: 'bottom bottom', scrub: 1 }
+    });
+    st.fromTo('.statement__media', { scale: 1 }, { scale: 1.14, duration: 10 }, 0)
+      .fromTo('.statement__shade', { opacity: 0.35 }, { opacity: 1, duration: 6 }, 0)
+      .fromTo('.statement__band--a', { xPercent: 4 }, { xPercent: -38, duration: 10 }, 0)
+      .fromTo('.statement__band--b', { xPercent: -42 }, { xPercent: -6, duration: 10 }, 0)
+      .fromTo('.statement__band', { opacity: 0 }, { opacity: 1, duration: 2 }, 0.5)
+      .fromTo('.st-l > *', { yPercent: 110 }, { yPercent: 0, duration: 2.5, stagger: 0.8, ease: 'power3.out' }, 1.5)
+      .fromTo('.statement__copy', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 2, ease: 'power2.out' }, 3.2)
+      .to('.statement__text, .statement__band', { opacity: 0, y: -30, duration: 2 }, 8)
+      .to('.statement__media', { opacity: 0.15, duration: 2 }, 8);
+  }
+
+  /* ---------- Collection showroom: scroll switches the view (desktop) ---------- */
+  mm.add('(min-width: 961px) and (pointer: fine)', () => {
+    if (!gallery || !gallery.show) return;
+    const n = gallery.count;
+    gallery.classList.add('is-pinned');
+    const navH = () => (q('[data-nav]') ? q('[data-nav]').offsetHeight : 76);
+    const trigger = ScrollTrigger.create({
+      trigger: gallery,
+      start: () => `top ${navH() + 24}px`,
+      end: () => `+=${window.innerHeight * 0.75 * (n - 1)}`,
+      pin: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      snap: { snapTo: 1 / (n - 1), duration: { min: 0.2, max: 0.6 }, ease: 'power2.inOut' },
+      onUpdate: (self) => gallery.show(Math.round(self.progress * (n - 1)))
+    });
+    gallery.goTo = (i) => {
+      const y = trigger.start + (trigger.end - trigger.start) * (i / (n - 1));
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+    ScrollTrigger.refresh();
+    return () => { gallery.classList.remove('is-pinned'); delete gallery.goTo; };
   });
 
   /* ---------- Parallax on editorial images ---------- */
