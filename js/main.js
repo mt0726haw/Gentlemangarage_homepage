@@ -53,6 +53,7 @@
       toggle.setAttribute('aria-expanded', 'true');
       if (label) label.textContent = 'Close';
       document.body.style.overflow = 'hidden';
+      if (window.GG && window.GG.lenis) window.GG.lenis.stop();
       const first = menu.querySelector('a');
       if (first) first.focus({ preventScroll: true });
     };
@@ -61,6 +62,7 @@
       toggle.setAttribute('aria-expanded', 'false');
       if (label) label.textContent = 'Menu';
       document.body.style.overflow = '';
+      if (window.GG && window.GG.lenis) window.GG.lenis.start();
       setTimeout(() => { menu.hidden = true; }, reduceMotion ? 0 : 450);
       if (returnFocus) toggle.focus({ preventScroll: true });
     };

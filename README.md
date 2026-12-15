@@ -23,7 +23,7 @@ No build step, no backend, no paid tools — it runs as-is on GitHub Pages.
 │   ├── video/              # vineyard-tour.mp4 (compressed)
 │   ├── fonts/              # Cormorant Garamond + Manrope, self-hosted (OFL)
 │   ├── icons/favicon.svg
-│   └── vendor/             # gsap.min.js, ScrollTrigger.min.js (GSAP 3.15, free licence)
+│   └── vendor/             # GSAP 3.15 + ScrollTrigger, Lenis 1.3 (MIT), three.js r134 + Vanta fog (MIT, lazy-loaded)
 ├── images/, videos/        # Original source media (input for the asset pipeline)
 └── tools/build_assets.py   # Regenerates all optimised WebP/MP4 assets
 ```
@@ -73,6 +73,18 @@ python3 tools/build_assets.py
 
 Missing source images are **not** faked. The interior (`details/05-interior.webp`) comes from
 `images/traction_interior.png`.
+
+## Motion stack
+
+- **GSAP + ScrollTrigger** drive every scrubbed and pinned scene.
+- **Lenis** is the single smooth-scroll engine — desktop with a mouse/trackpad only (touch keeps
+  native scrolling), synced to ScrollTrigger via the GSAP ticker, off under reduced motion.
+  In-page links glide with Lenis; `scroll-padding-top` keeps targets clear of the navigation.
+- **Vanta.js (fog) on three.js** has exactly one job: morning mist over the vineyard that lifts as
+  the circular view opens in *Experiences*. Desktop + WebGL only, loaded lazily when the section
+  approaches, destroyed when it leaves the viewport, pixel ratio capped at 1. Without WebGL, on
+  phones or with reduced motion the photo stays as it is.
+- React Bits was evaluated and not used: it ships React components and this site has no React.
 
 ## Sound
 
