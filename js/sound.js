@@ -17,9 +17,47 @@
   if (!AC || !toggles.length) { toggles.forEach((t) => { t.hidden = true; }); return; }
 
   const store = window.GG && window.GG.storage;
+  // Phones/tablets: small speakers reproduce little below ~200 Hz, so the mix is lifted.
+  const smallSpeaker = window.matchMedia('(pointer: coarse)').matches;
+  const LIFT = smallSpeaker ? 2 : 1;          // pad transposition factor
+  let unlockEl = null;
   let ctx = null, master = null, on = false, built = false;
   let engine = null, pad = null, roomGain = null, crackleGain = null;
   let lastY = window.scrollY, lastT = performance.now(), velocity = 0, raf = 0;
+
+  /* ---------- iOS: play through the silent switch ----------
+     Web Audio uses the "ambient" audio session on iOS and is muted by the
+     ring/silent switch. Declaring a playback session (Safari 17+) or playing a
+     silent <audio> element during the tap moves the page to "playback". */
+  const silentWav = () => {
+    const rate = 8000, n = 800; // 0.1 s of silence, 8-bit mono
+    const bytes = new Uint8Array(44 + n);
+    const dv = new DataView(bytes.buffer);
+    const w = (o, str) => [...str].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+    w(36, 'data'); dv.setUint32(40, n, true); bytes.fill(128, 44);
+    let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return 'data:audio/wav;base64,' + btoa(bin);
+  };
+  const unlockPlayback = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* unsupported */ }
+    if (!unlockEl) {
+      unlockEl = document.createElement('audio');
+      unlockEl.src = silentWav();
+      unlockEl.loop = true;
+      unlockEl.setAttribute('playsinline', '');
+      unlockEl.setAttribute('x-webkit-airplay', 'deny');
+      unlockEl.preload = 'auto';
+    }
+    const p = unlockEl.play();
+    if (p && p.catch) p.catch(() => {});
+    // Classic Web Audio unlock: a one-sample buffer started inside the gesture
+    const b = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = b; src.connect(ctx.destination); src.start(0);
+  };
 
   /* ---------- helpers ---------- */
   const noiseBuffer = (seconds, type) => {
@@ -65,8 +103,22 @@
     master = ctx.createGain();
     master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.ratio.value = 3;
-    master.connect(comp).connect(ctx.destination);
+    comp.threshold.value = -20; comp.ratio.value = 3.5; comp.knee.value = 12;
+    const makeup = ctx.createGain(); makeup.gain.value = smallSpeaker ? 2.0 : 1.4;
+    if (smallSpeaker) {
+      // Bass a phone cannot play only eats headroom: cut it before the compressor
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140; hp.Q.value = 0.6;
+      master.connect(hp).connect(comp);
+    } else {
+      master.connect(comp);
+    }
+    // Brick-wall-style limiter so loud phone settings never clip
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -4; limiter.knee.value = 0; limiter.ratio.value = 20;
+    limiter.attack.value = 0.002; limiter.release.value = 0.15;
+    comp.connect(makeup).connect(limiter).connect(ctx.destination);
+    window.GG = window.GG || {};
+    window.GG.sound = { ctx, output: limiter };
 
     const verb = reverb();
     const verbGain = ctx.createGain(); verbGain.gain.value = 0.5;
@@ -74,8 +126,8 @@
 
     // Room tone
     const room = loopNoise('brown', 6);
-    const roomLP = ctx.createBiquadFilter(); roomLP.type = 'lowpass'; roomLP.frequency.value = 420;
-    roomGain = ctx.createGain(); roomGain.gain.value = 0.05;
+    const roomLP = ctx.createBiquadFilter(); roomLP.type = 'lowpass'; roomLP.frequency.value = smallSpeaker ? 900 : 520;
+    roomGain = ctx.createGain(); roomGain.gain.value = 0.06;
     room.connect(roomLP).connect(roomGain).connect(master);
     room.start();
 
@@ -96,8 +148,8 @@
   };
 
   const buildPad = (verb) => {
-    const out = ctx.createGain(); out.gain.value = 0.11;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.4;
+    const out = ctx.createGain(); out.gain.value = 0.16;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.4;
     const trem = ctx.createGain(); trem.gain.value = 1;
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
     const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.12;
@@ -127,7 +179,7 @@
         [-4, 4].forEach((cents, k) => {
           const o = ctx.createOscillator();
           o.type = k ? 'triangle' : 'sine';
-          o.frequency.value = f;
+          o.frequency.value = f * LIFT;
           o.detune.value = cents;
           o.connect(g);
           o.start(now);
@@ -165,6 +217,10 @@
     const rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0.9;
     carrier.connect(mix); sub.connect(mix); rumble.connect(rumbleGain).connect(mix);
     mix.connect(amp).connect(shaper).connect(body).connect(out);
+    // Audible on small speakers: the pulsing exhaust note in the 150–450 Hz range
+    const mid = ctx.createBiquadFilter(); mid.type = 'bandpass'; mid.frequency.value = 210; mid.Q.value = 1.1;
+    const midGain = ctx.createGain(); midGain.gain.value = smallSpeaker ? 2.6 : 0.6;
+    shaper.connect(mid).connect(midGain).connect(out);
     out.connect(master);
     const send = ctx.createGain(); send.gain.value = 0.25; out.connect(send).connect(verb);
 
@@ -177,6 +233,7 @@
       carrier.frequency.setTargetAtTime(fire * 3, now, t);
       sub.frequency.setTargetAtTime(fire * 1.5, now, t);
       body.frequency.setTargetAtTime(220 + (rpm - 700) * 0.35, now, t);
+      mid.frequency.setTargetAtTime((smallSpeaker ? 260 : 190) + (rpm - 700) * 0.3, now, t);
     };
     setRpm(720, 0.01);
     return { out, setRpm };
@@ -214,15 +271,15 @@
     const wake = Math.min(1, Math.max(0, (hp - 0.3) / 0.12));
     const nearCar = inHero ? wake : Math.max(sectionVisible('.collection'), sectionVisible('.statement') * 0.6);
     const vineyard = sectionVisible('.experiences');
-    const engineLevel = 0.16 * nearCar * (1 - vineyard * 0.9);
+    const engineLevel = 0.22 * nearCar * (1 - vineyard * 0.9);
     const t = ctx.currentTime;
     engine.out.gain.setTargetAtTime(engineLevel, t, 0.35);
     engine.setRpm(720 + Math.min(900, velocity * 520));
 
     // Pad opens up in the vineyard, stays darker in the garage
-    pad.lp.frequency.setTargetAtTime(900 + vineyard * 1400, t, 0.8);
-    pad.out.gain.setTargetAtTime(0.09 + vineyard * 0.05, t, 0.8);
-    roomGain.gain.setTargetAtTime(0.05 * (1 - vineyard * 0.7), t, 0.8);
+    pad.lp.frequency.setTargetAtTime((smallSpeaker ? 1800 : 1200) + vineyard * 1400, t, 0.8);
+    pad.out.gain.setTargetAtTime(0.15 + vineyard * 0.05, t, 0.8);
+    roomGain.gain.setTargetAtTime(0.06 * (1 - vineyard * 0.7), t, 0.8);
   };
 
   /* ---------- on / off ---------- */
@@ -237,11 +294,20 @@
     on = value;
     if (on) {
       if (!built) build();
-      if (ctx.state !== 'running') await ctx.resume();
-      ramp(master.gain, 0.9, 2.2);
+      // iOS: these must happen synchronously inside the tap, before any await
+      unlockPlayback();
+      const resumed = ctx.state !== 'running' ? ctx.resume() : Promise.resolve();
+      ramp(master.gain, 1, 1.6);
       if (!raf) tick();
+      try { await resumed; } catch (e) { /* handled below */ }
+      if (ctx.state !== 'running') {
+        on = false;
+        toggles.forEach((b) => { const l = b.querySelector('[data-sound-label]'); if (l) l.textContent = 'Tap again for sound'; });
+        return;
+      }
     } else if (built) {
       ramp(master.gain, 0, 0.8);
+      if (unlockEl) unlockEl.pause();
       setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend(); }, 900);
     }
     if (store) store.set('gg_sound', on ? 'on' : 'off');
@@ -249,12 +315,15 @@
   };
 
   toggles.forEach((b) => b.addEventListener('click', () => setOn(!on)));
+  document.addEventListener('touchend', () => {
+    if (on && built && ctx.state !== 'running') { unlockPlayback(); ctx.resume(); }
+  }, { passive: true });
 
   // Pause with the tab, resume when it comes back (only if the visitor had it on)
   document.addEventListener('visibilitychange', () => {
     if (!built) return;
-    if (document.hidden) ctx.suspend();
-    else if (on) ctx.resume();
+    if (document.hidden) { ctx.suspend(); if (unlockEl) unlockEl.pause(); }
+    else if (on) { ctx.resume(); if (unlockEl) unlockEl.play().catch(() => {}); }
   });
 
   render();
