@@ -76,12 +76,19 @@ Missing source images are **not** faked. The interior (`details/05-interior.webp
 
 ## Sound
 
-`js/sound.js` generates an ambient soundscape live with the Web Audio API — no audio files,
-no licences. It is **off by default** and starts only when the visitor clicks *Sound*
-(nav or hero). Layers: garage room tone, slow original chords with reverb, faint record
-crackle, and a four-cylinder idle that wakes with the headlamps and revs gently with scroll
-speed. In the vineyard section the engine fades out and the chords open up. Audio pauses
-when the tab is hidden.
+`js/sound.js` generates an original score live with the Web Audio API — no audio files,
+no licences. It is **off by default** and starts only when the visitor taps *Sound*
+(nav or hero).
+
+- **Darkness:** room tone, faint record crackle, slow warm chords (Dmaj9 – Gmaj7 – Em9 – A7sus)
+- **Headlamps (≈31 % of the hero):** a musical "ignition" — rising swell, an opening chord
+  bloom and a bell arpeggio — then a soft lounge groove starts at 80 bpm
+  (upright-bass pizzicato, brushes, ride). Scrolling back fades the groove out again.
+- **Vineyard:** chords open up and brighten, the groove gets lighter
+
+On phones the mix is lifted an octave and the bass is filtered, because small speakers
+can't play it. On iOS the page requests a playback audio session, so sound also plays with
+the silent switch on. Audio pauses when the tab is hidden.
 
 ## Accessibility & performance
 
