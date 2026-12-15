@@ -1,74 +1,108 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Services — Gentleman's Garage</title>
+  <meta name="description" content="Classic car restoration, custom builds, vineyard tours, trunk cellar tastings and private events.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/cormorant-garamond-latin-300-normal.woff2" crossorigin>
   <link rel="stylesheet" href="../css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
-<body>
-  <nav class="main-nav">
-    <div class="nav-links">
-      <a href="../index.html">HOME</a>
-      <a href="about.html">ABOUT</a>
-      <a href="services.html" class="active">SERVICES</a>
-      <a href="gallery.html">GALLERY</a>
-      <a href="contact.html">CONTACT</a>
-    </div>
-    <a href="contact.html" class="nav-cta">GET IN TOUCH</a>
-  </nav>
-
-  <div class="page-header">
-    <h1>OUR SERVICES</h1>
-    <p>From AI-powered restoration to luxury wine tours — excellence in every detail.</p>
+<body class="page-sub">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="monogram" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30.5" fill="none" stroke="currentColor" stroke-width="1"/>
+      <circle cx="32" cy="32" r="26.5" fill="none" stroke="currentColor" stroke-width=".5" opacity=".55"/>
+      <text x="32" y="39.5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="21" fill="currentColor">GG</text>
+    </symbol>
+  </svg>
+  <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+  <header class="site-nav is-scrolled" data-nav>
+    <a class="brand" href="../index.html" aria-label="Gentleman's Garage — home">
+      <svg class="brand__mark" aria-hidden="true"><use href="#monogram"/></svg>
+      <span class="brand__word">Gentleman's Garage</span>
+    </a>
+    <nav class="site-nav__links" aria-label="Primary">
+      <ul>
+        <li><a href="../index.html#garage">The Garage</a></li>
+        <li><a href="../index.html#collection">Collection</a></li>
+        <li><a href="../index.html#intelligence">Intelligence</a></li>
+        <li><a href="../index.html#experiences">Experiences</a></li>
+        <li><a href="../index.html#journal">Journal</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--line site-nav__cta" href="../index.html#contact"><span>Book an Experience</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="nav-toggle__label">Menu</span><span class="nav-toggle__lines" aria-hidden="true"></span>
+    </button>
+  </header>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Mobile">
+      <ol>
+        <li><a href="../index.html#garage"><span>01</span>The Garage</a></li>
+        <li><a href="../index.html#collection"><span>02</span>Collection</a></li>
+        <li><a href="../index.html#intelligence"><span>03</span>Intelligence</a></li>
+        <li><a href="../index.html#experiences"><span>04</span>Experiences</a></li>
+        <li><a href="../index.html#journal"><span>05</span>Journal</a></li>
+        <li><a href="contact.html"><span>06</span>Contact</a></li>
+      </ol>
+    </nav>
+    <a class="btn btn--gold" href="../index.html#contact">Book an Experience</a>
   </div>
-
-  <section class="services-preview" style="padding-top:3rem">
-    <div class="services-grid">
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-cogs"></i></div>
-        <h3>AI-Enhanced Restoration</h3>
-        <p>Our AI systems analyze every component of your classic car, identifying wear patterns, structural vulnerabilities, and opportunities for optimization — all while preserving the vehicle's authentic character.</p>
+  <main id="main">
+    <section class="page-hero">
+      <div class="page-hero__bg" aria-hidden="true"><img src="../assets/images/details/04-chrome-wide.webp" alt="" decoding="async"></div>
+      <div class="wrap">
+        <p class="eyebrow eyebrow--light" data-reveal>Services</p>
+        <h1 class="display display--light" data-split>Excellence in <em>every detail.</em></h1>
+        <p class="lead lead--light" data-reveal>From restoration to vineyard tours — curated for a small circle of guests.</p>
       </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-car"></i></div>
-        <h3>Custom Builds & Tuning</h3>
-        <p>Whether you're looking for a restomod with modern performance or a period-correct concours build, our AI-assisted design process ensures perfection in every detail.</p>
+    </section>
+    <section class="page-body" data-nav-light>
+      <div class="wrap">
+        <ol class="service-list">
+          <li data-reveal><span class="no">I</span><h2>AI-assisted restoration</h2><p>Image analysis supports our craftsmen in assessing wear, surfaces and originality — while preserving the vehicle's authentic character. <em>Concept.</em></p></li>
+          <li data-reveal><span class="no">II</span><h2>Custom builds &amp; tuning</h2><p>Whether a period-correct concours build or a carefully considered restomod, every detail is planned with care.</p></li>
+          <li data-reveal><span class="no">III</span><h2>Intelligent diagnostics</h2><p>Data-supported diagnostics and maintenance planning for classic vehicles. <em>Concept.</em></p></li>
+          <li data-reveal><span class="no">IV</span><h2>Luxury wine tours</h2><p>Experience the finest vineyards from behind the wheel of a classic automobile, with tastings at selected estates.</p></li>
+          <li data-reveal><span class="no">V</span><h2>Trunk cellars &amp; tastings</h2><p>A classic car's boot transformed into a portable wine cellar for exclusive outdoor tastings. <em>Concept.</em></p></li>
+          <li data-reveal><span class="no">VI</span><h2>Events &amp; community</h2><p>Private gatherings, evening drives and vineyard soirées for collectors and friends of the house.</p></li>
+        </ol>
+        <p style="margin-top:2.5rem;font-size:.85rem;color:var(--on-light-muted)">Services marked <em>Concept</em> are in planning and not yet available.</p>
+        <div style="margin-top:3rem"><a href="contact.html" class="btn btn--gold">Get in touch</a></div>
       </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-microchip"></i></div>
-        <h3>AI Diagnostics</h3>
-        <p>Advanced machine learning models trained on thousands of classic car data points provide instant diagnostics, predictive maintenance schedules, and performance optimization recommendations.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="site-footer__top">
+        <a class="site-footer__brand" href="../index.html" aria-label="Gentleman's Garage — home">
+          <svg aria-hidden="true"><use href="#monogram"/></svg><span>Gentleman's Garage</span>
+        </a>
+        <p class="site-footer__claim">Where Heritage Meets Intelligence.</p>
       </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-wine-glass"></i></div>
-        <h3>Luxury Wine Tours</h3>
-        <p>Experience the finest vineyards from behind the wheel of a classic automobile. Our curated tours combine scenic drives with exclusive tastings at premium estates.</p>
+      <div class="site-footer__cols">
+        <nav aria-label="Footer — pages">
+          <h2>Pages</h2>
+          <a href="../index.html">Home</a>
+          <a href="about.html">About</a>
+          <a href="services.html">Services</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div><h2>Visits</h2><p>By appointment only.</p></div>
       </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-car-side"></i></div>
-        <h3>Trunk Cellars & Tastings</h3>
-        <p>A unique concept — we transform the trunk of select classic cars into portable wine cellars, perfect for exclusive outdoor tastings and events.</p>
+      <div class="site-footer__bottom">
+        <p>&copy; 2026 Gentleman's Garage. All rights reserved.</p>
+        <p>Images are AI-generated visualisations.</p>
       </div>
-      <div class="service-card">
-        <div class="service-icon"><i class="fas fa-shield-halved"></i></div>
-        <h3>Events & Community</h3>
-        <p>Join our community of like-minded enthusiasts at exclusive events — from concours d'elegance to private track days and vineyard gatherings.</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="page-content" style="text-align:center">
-    <a href="contact.html" class="btn btn-outline">GET IN TOUCH</a>
-  </div>
-
-  <footer class="main-footer">
-    <div class="footer-bottom">
-      <p>&copy; 2026 Gentleman's Garage. All rights reserved.</p>
     </div>
   </footer>
-  <script src="../js/main.js"></script>
+  <script src="../js/main.js" defer></script>
 </body>
 </html>
