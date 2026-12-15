@@ -201,6 +201,7 @@
         onRefresh: setupDust,
         onUpdate: (self) => {
           const p = self.progress;
+          if (window.GG) window.GG.heroProgress = p;
           queueDust(p);
           const ph = phaseOf(p);
           if (ph !== lastPhase) { chapters.forEach((li, i) => li.classList.toggle('is-active', i === ph)); lastPhase = ph; }

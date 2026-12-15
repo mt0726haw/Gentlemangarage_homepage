@@ -74,6 +74,15 @@ python3 tools/build_assets.py
 Missing source images are **not** faked. The interior (`details/05-interior.webp`) comes from
 `images/traction_interior.png`.
 
+## Sound
+
+`js/sound.js` generates an ambient soundscape live with the Web Audio API — no audio files,
+no licences. It is **off by default** and starts only when the visitor clicks *Sound*
+(nav or hero). Layers: garage room tone, slow original chords with reverb, faint record
+crackle, and a four-cylinder idle that wakes with the headlamps and revs gently with scroll
+speed. In the vineyard section the engine fades out and the chords open up. Audio pauses
+when the tab is hidden.
+
 ## Accessibility & performance
 
 - Semantic landmarks, skip link, visible focus styles, real `<h1>`, alt texts
