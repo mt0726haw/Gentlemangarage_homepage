@@ -8,8 +8,8 @@
    - Darkness:   a soft, sparse piano — one mellow chord every two bars
    - Headlamps:  nothing "hits". The piano keeps playing; underneath, a
                  round upright bass fades in over several seconds; four bars
-                 later a breathy, low saxophone starts short phrases
-   - Scrolling back above the headlamps lets bass and sax fade away again
+                 later the piano's right hand adds short, quiet melodic phrases
+   - Scrolling back above the headlamps lets bass and melody fade away again
    - Vineyard:   the band gets lighter and airier
    ===================================================================== */
 (() => {
@@ -33,21 +33,21 @@
 
   // Original ii – V – I – VI cycle in D, rootless piano voicings (Hz),
   // a soft two-feel bass line (root on 1, fifth or approach on 3) and the
-  // notes the saxophone may choose from (mid register, nothing bright).
+  // notes the piano melody may choose from (mid register, nothing bright).
   const CHORDS = [
     { name: 'Em9', piano: [196.0, 246.94, 293.66, 369.99], bass: [82.41, 123.47, 82.41, 103.83],
-      sax: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88] },
+      melody: [293.66, 329.63, 369.99, 392.0, 440.0, 493.88] },
     { name: 'A13', piano: [196.0, 277.18, 369.99, 493.88], bass: [110.0, 164.81, 110.0, 77.78],
-      sax: [277.18, 329.63, 369.99, 392.0, 440.0, 493.88] },
+      melody: [277.18, 329.63, 369.99, 392.0, 440.0, 493.88] },
     { name: 'Dmaj9', piano: [185.0, 220.0, 277.18, 329.63], bass: [73.42, 110.0, 73.42, 65.41],
-      sax: [293.66, 329.63, 369.99, 440.0, 493.88, 554.37] },
+      melody: [293.66, 329.63, 369.99, 440.0, 493.88, 554.37] },
     { name: 'B7b9', piano: [220.0, 311.13, 369.99, 392.0], bass: [61.74, 92.5, 61.74, 87.31],
-      sax: [311.13, 369.99, 392.0, 440.0, 493.88] }
+      melody: [311.13, 369.99, 392.0, 440.0, 493.88] }
   ];
 
   let unlockEl = null;
   let ctx = null, master = null, verb = null, on = false, built = false, raf = 0;
-  let pianoBus = null, bassBus = null, saxBus = null, bandBus = null;
+  let pianoBus = null, bassBus = null, melodyBus = null, bandBus = null;
   let lit = false, nextBeatTime = 0, beatIndex = 0, phraseUntil = 0;
 
   /* ---------- iOS: play through the silent switch ---------- */
@@ -146,8 +146,8 @@
 
     bandBus = ctx.createGain(); bandBus.gain.value = 1; bandBus.connect(master);
     bassBus = ctx.createGain(); bassBus.gain.value = 0; bassBus.connect(bandBus);
-    saxBus = ctx.createGain(); saxBus.gain.value = 0; saxBus.connect(bandBus);
-    const sSend = ctx.createGain(); sSend.gain.value = 0.45; saxBus.connect(sSend).connect(verb);
+    melodyBus = ctx.createGain(); melodyBus.gain.value = 0; melodyBus.connect(bandBus);
+    const sSend = ctx.createGain(); sSend.gain.value = 0.5; melodyBus.connect(sSend).connect(verb);
 
     nextBeatTime = ctx.currentTime + 0.1;
     beatIndex = 0;
@@ -157,10 +157,10 @@
   /* ---------- instruments ---------- */
 
   // Mellow electric piano: two-operator FM with a low index — round, no bell
-  const piano = (t, f, vel, len = 2.4) => {
+  const piano = (t, f, vel, len = 2.4, bus = pianoBus) => {
     const out = ctx.createGain(); env(out, t, 0.025, 0.045 * vel, 0, len);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.Q.value = 0.3;
-    out.connect(lp).connect(pianoBus);
+    out.connect(lp).connect(bus);
     const car = ctx.createOscillator(); car.type = 'sine'; car.frequency.value = f;
     const mod = ctx.createOscillator(); mod.type = 'sine'; mod.frequency.value = f;
     const idx = ctx.createGain();
@@ -187,48 +187,19 @@
     });
   };
 
-  // Saxophone: one legato voice per phrase. Sawtooth through two soft formants
-  // and a gentle low-pass, slow breathy attack, delayed vibrato, small glides.
-  const saxPhrase = (t, notes) => {
-    const voice = ctx.createOscillator(); voice.type = 'sawtooth';
-    const vib = ctx.createOscillator(); vib.frequency.value = 4.8;
-    const vibDepth = ctx.createGain(); vibDepth.gain.value = 0;
-    vib.connect(vibDepth).connect(voice.detune);
-
-    const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 520; f1.Q.value = 1.4;
-    const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 1350; f2.Q.value = 2;
-    const body = ctx.createBiquadFilter(); body.type = 'lowpass'; body.frequency.value = 1500; body.Q.value = 0.4;
-    const g1 = ctx.createGain(); g1.gain.value = 0.9;
-    const g2 = ctx.createGain(); g2.gain.value = 0.35;
-    const g3 = ctx.createGain(); g3.gain.value = 0.25;
-    const amp = ctx.createGain(); amp.gain.value = 0.0001;
-    voice.connect(f1).connect(g1).connect(amp);
-    voice.connect(f2).connect(g2).connect(amp);
-    voice.connect(body).connect(g3).connect(amp);
-    amp.connect(saxBus);
-
+  // Piano right hand: a short melodic line with the same mellow piano, slightly softer
+  const pianoPhrase = (t, notes) => {
     let time = t;
     notes.forEach(([f, dur], i) => {
-      const fr = f * (smallSpeaker ? 1 : 1);
-      if (i === 0) voice.frequency.setValueAtTime(fr, time);
-      else voice.frequency.setTargetAtTime(fr, time, 0.035); // small glide between notes
-      // each note swells in softly and breathes out a little before the next
-      amp.gain.setTargetAtTime(0.05 * rnd(0.85, 1), time, 0.06);
-      amp.gain.setTargetAtTime(0.02, time + dur * 0.7, 0.08);
-      // vibrato only on longer notes, after they settle
-      vibDepth.gain.setTargetAtTime(dur > BEAT ? 14 : 0, time + Math.min(0.35, dur * 0.5), 0.15);
+      piano(time, f, (i === 0 ? 0.55 : 0.42) * rnd(0.9, 1.05), Math.max(dur * 2.2, BEAT * 1.4), melodyBus);
       time += dur;
     });
-    amp.gain.setTargetAtTime(0.0001, time, 0.18);
-    vibDepth.gain.setTargetAtTime(0, time, 0.1);
-    voice.start(t); vib.start(t);
-    voice.stop(time + 1.2); vib.stop(time + 1.2);
     return time;
   };
 
   // A short, relaxed phrase: 3–6 notes, mostly stepwise, long last note
   const makePhrase = (chord) => {
-    const sc = chord.sax;
+    const sc = chord.melody;
     let i = Math.floor(rnd(1, sc.length - 1));
     const n = 3 + Math.floor(Math.random() * 4);
     const out = [];
@@ -255,13 +226,13 @@
     bassBus.gain.setValueAtTime(bassBus.gain.value, now);
     bassBus.gain.linearRampToValueAtTime(bassBus.gain.value, bassStart);
     bassBus.gain.linearRampToValueAtTime(1, bassStart + 8);
-    saxBus.gain.cancelScheduledValues(now);
-    saxBus.gain.setValueAtTime(saxBus.gain.value, now);
-    saxBus.gain.linearRampToValueAtTime(1, bassStart + 6);
-    phraseUntil = Math.max(phraseUntil, bassStart + BEAT * 16); // sax enters four bars later
+    melodyBus.gain.cancelScheduledValues(now);
+    melodyBus.gain.setValueAtTime(melodyBus.gain.value, now);
+    melodyBus.gain.linearRampToValueAtTime(1, bassStart + 6);
+    phraseUntil = Math.max(phraseUntil, bassStart + BEAT * 16); // melody enters four bars later
   };
   const bandOut = () => {
-    ramp(saxBus.gain, 0, 4);
+    ramp(melodyBus.gain, 0, 4);
     ramp(bassBus.gain, 0, 6);
   };
 
@@ -294,10 +265,10 @@
         bass(t, chord.bass[barInChord * 2 + beatInBar / 2], beatInBar === 0 ? 1 : 0.8);
       }
 
-      // Saxophone — only with the band, now and then, with plenty of space
+      // Piano melody — only with the bass, now and then, with plenty of space
       if (lit && beatInBar === 0 && t >= phraseUntil && Math.random() < 0.5) {
         const start = t + BEAT * (Math.random() < 0.5 ? 1 : 0.66);
-        phraseUntil = saxPhrase(start, makePhrase(chord)) + BEAT * 4;
+        phraseUntil = pianoPhrase(start, makePhrase(chord)) + BEAT * 4;
       }
 
       nextBeatTime += BEAT;
